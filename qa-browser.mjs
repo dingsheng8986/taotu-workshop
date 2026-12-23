@@ -64,11 +64,21 @@ check('defaults taobao/China/zh/1:1', await evaluate('[$("platform").value,$("co
 check('result images are real data URLs', await evaluate('[...document.querySelectorAll(".result-card img")].every(i=>i.src.startsWith("data:image")&&i.naturalWidth>0)'));
 check('selling layouts differ', await evaluate('new Set(state.plan.filter(p=>p.type==="selling").map(p=>p.layoutId)).size') >= 3,
   await evaluate('state.plan.filter(p=>p.type==="selling").map(p=>p.layoutId).join(",")'));
+const shotDemo = await S('Page.captureScreenshot', { format: 'png' });
+writeFileSync(join(here, 'qa-demo2.png'), Buffer.from(shotDemo.data, 'base64'));
+check('layout skeleton widths 80/380', await evaluate('Math.round(document.querySelector(".side-nav").getBoundingClientRect().width)+"/"+Math.round(document.querySelector(".controls").getBoundingClientRect().width)') === '80/380',
+  await evaluate('Math.round(document.querySelector(".side-nav").getBoundingClientRect().width)+"/"+Math.round(document.querySelector(".controls").getBoundingClientRect().width)'));
+check('generate button original label', await evaluate('$("btnGenerate").textContent.includes("一键生成套图与商品上架文案（7张）")'),
+  await evaluate('$("btnGenerate").textContent'));
 check('listing copy generated', await evaluate('($("copyOutput").value||$("copyOutput").textContent||"").length') > 100);
 await evaluate('$("btnLayoutPicker").click()'); await sleep(600);
 check('layout picker shows 70 layouts', await evaluate('document.querySelectorAll("#layoutGrid > *").length') >= 70,
   String(await evaluate('document.querySelectorAll("#layoutGrid > *").length')));
-await evaluate('document.querySelector("[data-close=layoutModal]")?.click()');
+check('layout modal 4 category cards', await evaluate('document.querySelectorAll("[data-layoutcat]").length') === 4);
+await evaluate('document.querySelector("[data-layoutcat=leftright]").click()'); await sleep(400);
+check('leftright filter narrows layouts', await evaluate('document.querySelectorAll("#layoutGrid > *").length') < 70 && await evaluate('document.querySelectorAll("#layoutGrid > *").length') > 0,
+  String(await evaluate('document.querySelectorAll("#layoutGrid > *").length')));
+await evaluate('$("btnLayoutConfirm").click()'); await sleep(300);
 await evaluate('$("btnAiWrite").click()'); await sleep(800);
 check('AI write fills brief (local rules)', await evaluate('$("pBrief").value.length') > 50);
 await evaluate('(()=>{const t=$("styleToggle"); if(t&&!t.checked){t.checked=true;t.dispatchEvent(new Event("change"))}})()');
@@ -88,9 +98,41 @@ await evaluate('$("btnHistory").click()'); await sleep(500);
 check('history modal has records', await evaluate('document.querySelectorAll("#historyList > *").length') >= 1,
   String(await evaluate('document.querySelectorAll("#historyList > *").length')));
 
+// Mode switching aligns with original defaults/labels
+await evaluate('document.querySelector("[data-mode=aplus]").click()'); await sleep(400);
+check('aplus defaults amazon/US/en + label', await evaluate('[$("platform").value,$("country").value,$("language").value].join("/")') === 'amazon/美国/en'
+  && await evaluate('$("btnGenerate").textContent.includes("一键生成A+详情与商品上架文案（7张）")')
+  && await evaluate('$("heroTitle").textContent') === 'AI A+详情图',
+  await evaluate('$("btnGenerate").textContent'));
+await evaluate('document.querySelector("[data-mode=fashion]").click()'); await sleep(400);
+check('fashion 3:4 + 6张 + upload title', await evaluate('$("ratio").value') === '3:4'
+  && await evaluate('$("btnGenerate").textContent.includes("一键生成服饰穿戴图（6张）")')
+  && await evaluate('$("uploadTitle").textContent') === '上传服装图',
+  await evaluate('$("btnGenerate").textContent'));
+await evaluate('document.querySelector("[data-mode=social]").click()'); await sleep(400);
+check('social tiktok/US/en/3:4 + label', await evaluate('[$("platform").value,$("country").value,$("language").value,$("ratio").value].join("/")') === 'tiktok/美国/en/3:4'
+  && await evaluate('$("btnGenerate").textContent') === '生成带货图文'
+  && await evaluate('!$("socialBlock").hidden && !$("socialCopyCard").hidden'));
+await evaluate('document.querySelector("[data-mode=restore]").click()'); await sleep(400);
+check('restore scenes visible', await evaluate('!$("restoreScenes").hidden && document.querySelectorAll("[data-scene]").length') === 5);
+await evaluate('document.querySelector("[data-mode=replica]").click()'); await sleep(400);
+check('replica ref block visible', await evaluate('!$("replicaRef").hidden'));
+await evaluate('document.querySelector("[data-mode=product]").click()'); await sleep(400);
+check('back to product defaults', await evaluate('[$("platform").value,$("country").value,$("language").value,$("ratio").value].join("/")') === 'taobao/中国/zh/1:1');
+
 // Real upload path: fresh page, upload a product PNG through the file input
+await evaluate('localStorage.clear()');
 await S('Page.navigate', { url: 'file://' + join(here, 'index.html') });
 await sleep(1500);
+check('empty state hero visible', await evaluate('!$("resultsEmpty").hidden && $("heroTitle").textContent') === 'AI商品套图');
+check('generate disabled before upload', await evaluate('$("btnGenerate").disabled') === true);
+const shotHome = await S('Page.captureScreenshot', { format: 'png' });
+writeFileSync(join(here, 'qa-home2.png'), Buffer.from(shotHome.data, 'base64'));
+await evaluate('$("btnApi").click()'); await sleep(500);
+check('api modal opens with mengma preset', await evaluate('$("apiModal").classList.contains("open") && !!document.querySelector("[data-preset=mengma]")'));
+const shotApi = await S('Page.captureScreenshot', { format: 'png' });
+writeFileSync(join(here, 'qa-api2.png'), Buffer.from(shotApi.data, 'base64'));
+await evaluate('document.querySelector("[data-close=apiModal]").click()'); await sleep(300);
 await evaluate('(()=>{$("pName").value="陶瓷马克杯450ml";$("pSelling").value="大容量、握感舒适、易清洗";$("pAudience").value="上班族";$("pScene").value="办公桌、早餐桌";$("pParams").value="容量：450ml\\n材质：陶瓷";buildPlan()})()');
 const doc = await S('DOM.getDocument', {});
 const node = await S('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#fileInput' });
@@ -107,6 +149,7 @@ writeFileSync(join(here, 'qa-real.png'), Buffer.from(shot.data, 'base64'));
 
 const consoleErrors = origEvents.filter(e => e.method === 'Runtime.exceptionThrown').length;
 check('no uncaught page exceptions', consoleErrors === 0, String(consoleErrors));
+origEvents.filter(e=>e.method==='Runtime.exceptionThrown').forEach(e=>console.log('EXC', JSON.stringify(e.params?.exceptionDetails?.exception?.description||e.params).slice(0,600)));
 console.log(`\nBrowser QA: ${pass} passed, ${fail} failed`);
 proc.kill();
 process.exit(fail ? 1 : 0);

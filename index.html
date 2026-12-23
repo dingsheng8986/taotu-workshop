@@ -6,157 +6,271 @@
 <title>套图工坊 · AI商品套图</title>
 <style>
 :root{
-  --anchor:#b44a1e; --anchor-strong:#93400f; --anchor-tint:#f7e8df; --anchor-ring:rgba(180,74,30,.35);
-  --bg:#f3efe9; --panel:#fffdf9; --panel-2:#faf6ef; --raised:#ffffff;
-  --ink:#2b2119; --ink-2:#5d4f42; --muted:#8a7a6a; --line:#e3d9cc; --line-strong:#cfc0ab;
-  --ok:#2e7d4f; --warn:#a86a12; --err:#b3352b; --info:#2f5d7d;
-  --radius:10px; --radius-s:7px;
-  --shadow:0 1px 2px rgba(70,45,20,.06),0 6px 18px -8px rgba(70,45,20,.18);
+  --blue:#2e6bff; --blue-dark:#1f56d6; --blue-tint:#eaf0ff;
+  --bg:#eef2f5; --panel:#ffffff; --card:#f5f7f9; --raised:#ffffff;
+  --ink:#1a2233; --ink-2:#4a5568; --muted:#8a94a6; --line:#e6eaef; --line-strong:#d4dbe3;
+  --ok:#1f9d63; --warn:#d97706; --err:#d93a2b; --info:#2e6bff; --orange:#ff7a1a;
+  --radius:16px; --radius-s:10px;
+  --shadow:0 1px 2px rgba(26,34,51,.05),0 8px 24px -12px rgba(26,34,51,.14);
   --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:ui-monospace,"SF Mono",Consolas,monospace;
+  /* legacy aliases used by JS-generated inline styles */
+  --anchor:var(--blue); --anchor-strong:var(--blue-dark); --anchor-tint:var(--blue-tint);
+  --anchor-ring:rgba(46,107,255,.25); --panel-2:var(--card);
 }
 *{box-sizing:border-box}
-html,body{overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
-:focus-visible{outline:2px solid var(--anchor);outline-offset:2px}
-h1,h2,h3{margin:0;font-weight:650;color:var(--ink);overflow-wrap:break-word;min-width:0}
-.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand svg{flex:none}
-.brand .name{font-size:17px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-.brand .sub{font-size:12px;color:var(--muted);white-space:nowrap}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:650;color:var(--ink)}
+[hidden]{display:none!important}
+
+/* ---------- 顶栏 ---------- */
+.topbar{flex:none;height:55px;display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:40}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand .name{font-size:16px;font-weight:700;white-space:nowrap}
+.mode-name{font-size:14px;font-weight:600;color:var(--ink);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
 .topbar .spacer{flex:1}
-.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--raised);cursor:pointer;white-space:nowrap;transition:background .15s ease-out,border-color .15s ease-out,opacity .15s ease-out}
-.btn:hover{border-color:var(--anchor);background:var(--panel-2)}
-.btn.primary{background:var(--anchor);border-color:var(--anchor);color:#fff8f2;font-weight:600}
-.btn.primary:hover{background:var(--anchor-strong)}
+.pill-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 14px;border:1px solid transparent;border-radius:99px;background:var(--card);color:var(--ink-2);cursor:pointer;font-size:13px;white-space:nowrap}
+.pill-btn:hover{background:#e9edf2;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--raised);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--blue-dark);color:#fff}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
-.btn.ghost:hover{background:var(--panel-2);color:var(--ink)}
-.btn.small{height:28px;padding:0 10px;font-size:12px}
+.btn.ghost:hover{background:var(--card);color:var(--ink)}
+.btn.small{height:28px;padding:0 10px;font-size:12px;border-radius:99px}
 .btn.danger:hover{border-color:var(--err);color:var(--err)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.layout{display:grid;grid-template-columns:72px minmax(0,560px) minmax(0,1fr);gap:16px;padding:16px 20px 40px;max-width:1720px;margin:0 auto;align-items:start}
-.controls{display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.7);padding:16px}
-.panel>h2{font-size:15px;display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
-.panel>h2 .step{font-family:var(--mono);font-size:12px;color:var(--anchor);font-weight:700}
-.panel .hint{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+.btn.outline-blue{border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:99px;height:30px;padding:0 14px;font-size:12.5px;font-weight:600}
+.btn.outline-blue:hover{background:var(--blue-tint)}
+
+/* ---------- 三栏布局 ---------- */
+.layout{flex:1;min-height:0;display:flex}
+.side-nav{flex:none;width:80px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px 8px;gap:4px;overflow-y:auto}
+.side-nav button{position:relative;border:0;background:transparent;border-radius:12px;padding:10px 1px 8px;min-height:70px;cursor:pointer;font-size:11.5px;white-space:nowrap;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.3}
+.side-nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.side-nav button:hover{background:var(--card)}
+.side-nav button.on{background:#eef1f5;color:var(--ink);font-weight:700}
+.side-nav .new{position:absolute;top:6px;right:4px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;padding:0 5px;border-radius:99px;line-height:15px}
+.controls{flex:none;width:380px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.form-scroll{flex:1;overflow-y:auto;padding:20px;min-height:0}
+.gen-footer{flex:none;padding:12px 20px 16px;border-top:1px solid var(--line);background:#fff}
+.results-wrap{flex:1;min-width:0;overflow-y:auto;background:var(--bg);padding:26px 30px 40px}
+
+/* ---------- 表单区块 ---------- */
+.sec{margin-bottom:22px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-head h2{font-size:15px;font-weight:700}
+.sec-head .link-btn{border:0;background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer;padding:2px 4px}
+.sec-head .link-btn:hover{color:var(--blue)}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field label{font-size:12px;color:var(--ink-2);font-weight:550}
 .field input[type=text],.field input[type=url],.field input[type=password],.field input[type=number],.field input[type=time],.field select,.field textarea{
-  height:34px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--raised);width:100%}
-.field textarea{height:auto;padding:8px 10px;resize:vertical;line-height:1.6}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--anchor);box-shadow:0 0 0 3px var(--anchor-ring);outline:none}
+  height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--raised);width:100%}
+.field textarea{height:auto;padding:9px 11px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--anchor-ring);outline:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row.mt{margin-top:10px}
-.dropzone{border:1.5px dashed var(--line-strong);border-radius:var(--radius);background:var(--panel-2);padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .15s ease-out,background .15s ease-out}
-.dropzone:hover,.dropzone.drag{border-color:var(--anchor);background:var(--anchor-tint)}
-.dropzone .big{font-size:15px;font-weight:600}
-.dropzone .small{font-size:12px;color:var(--muted);margin-top:4px}
+details.fold{margin-top:10px}
+details.fold>summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);font-weight:600;list-style:none;padding:6px 0}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:" ›";color:var(--muted)}
+details.fold[open]>summary::after{content:" ⌄"}
+
+/* 上传 */
+.dropzone{border:1.5px dashed var(--line-strong);border-radius:var(--radius);background:#fbfcfd;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover,.dropzone.drag{border-color:var(--blue);background:var(--blue-tint)}
+.dropzone .upload-pill{background:#eef1f5;color:var(--ink);font-size:13px;font-weight:600;padding:7px 22px;border-radius:99px}
+.dropzone:hover .upload-pill{background:#fff}
+.dropzone .small{font-size:12px;color:var(--muted)}
+.collect-link{display:inline-block;margin-top:10px;border:0;background:transparent;color:var(--ink-2);font-size:13px;cursor:pointer;padding:2px 0}
+.collect-link:hover{color:var(--blue)}
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.thumb{position:relative;border:1px solid var(--line);border-radius:var(--radius-s);overflow:hidden;background:repeating-conic-gradient(#efe9df 0% 25%,#fbf8f2 0% 50%) 0 0/14px 14px}
-.thumb img{display:block;width:100%;height:104px;object-fit:contain}
-.thumb .meta{font-size:11px;color:var(--ink-2);padding:4px 6px;background:var(--panel);border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thumb .badge-main{position:absolute;top:6px;left:6px;background:var(--anchor);color:#fff8f2;font-size:11px;padding:1px 7px;border-radius:99px}
+.thumb{position:relative;border:1px solid var(--line);border-radius:var(--radius-s);overflow:hidden;background:repeating-conic-gradient(#eef1f5 0% 25%,#fff 0% 50%) 0 0/14px 14px}
+.thumb img{display:block;width:100%;height:96px;object-fit:contain}
+.thumb .meta{font-size:11px;color:var(--ink-2);padding:4px 6px;background:#fff;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb .badge-main{position:absolute;top:6px;left:6px;background:var(--blue);color:#fff;font-size:11px;padding:1px 7px;border-radius:99px}
 .thumb .ops{position:absolute;top:6px;right:6px;display:flex;gap:4px}
-.thumb .ops button{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--raised);cursor:pointer;font-size:12px;line-height:1;padding:0}
-.thumb .ops button:hover{border-color:var(--anchor);color:var(--anchor)}
+.thumb .ops button{width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;line-height:1;padding:0}
+.thumb .ops button:hover{border-color:var(--blue);color:var(--blue)}
 .slider-row{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:var(--ink-2)}
-.slider-row output{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{accent-color:var(--anchor);width:100%}
+.slider-row output{font-family:var(--mono);text-align:right}
+input[type=range]{accent-color:var(--blue);width:100%}
+
+/* 开关 */
 .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
-.switch input{accent-color:var(--anchor);width:16px;height:16px}
-.spec-box{margin-top:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-s);padding:10px 12px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.switch input[type=checkbox]{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:99px;background:#d7dde5;position:relative;cursor:pointer;transition:background .15s;flex:none;margin:0}
+.switch input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input[type=checkbox]:checked{background:var(--blue)}
+.switch input[type=checkbox]:checked::after{left:21px}
+.switch input[type=radio]{accent-color:var(--blue);width:16px;height:16px}
+
+/* 生成设置下拉 */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set-grid select,.set-full select{width:100%;height:40px;border:0;border-radius:var(--radius-s);background:var(--card);padding:0 12px;font-size:13.5px;cursor:pointer}
+.set-grid select:focus,.set-full select:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.set-full{margin-top:10px}
+.spec-box{margin-top:12px;background:var(--card);border-radius:var(--radius-s);padding:10px 12px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
 .spec-box b{color:var(--ink)}
+
+/* 卖点主文本框 */
+.brief-main{width:100%;border:0;border-radius:12px;background:var(--card);padding:12px 14px;line-height:1.7;resize:vertical;min-height:162px}
+.brief-main:focus{outline:2px solid var(--blue);outline-offset:-2px;background:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line-strong);background:var(--raised);border-radius:99px;padding:3px 11px;font-size:12px;cursor:pointer;transition:border-color .15s ease-out,background .15s ease-out}
-.chip:hover{border-color:var(--anchor)}
-.chip.on{background:var(--anchor-tint);border-color:var(--anchor);color:var(--anchor-strong);box-shadow:inset 0 0 0 1px var(--anchor)}
+.chip{border:1px solid var(--line-strong);background:#fff;border-radius:99px;padding:3px 11px;font-size:12px;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue-tint);border-color:var(--blue);color:var(--blue-dark)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
 .tab{border:1px solid transparent;background:transparent;padding:5px 11px;border-radius:99px;cursor:pointer;font-size:12.5px;color:var(--ink-2)}
-.tab:hover{background:var(--panel-2)}
-.tab.on{background:var(--anchor-tint);color:var(--anchor-strong);font-weight:600;border-color:var(--anchor)}
-.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.style-card{border:1px solid var(--line);border-radius:var(--radius-s);padding:10px;cursor:pointer;background:var(--raised);text-align:left;transition:border-color .15s ease-out,box-shadow .15s ease-out}
-.style-card:hover{border-color:var(--anchor)}
-.style-card.on{border-color:var(--anchor);box-shadow:inset 0 0 0 1px var(--anchor);background:var(--anchor-tint)}
+.tab:hover{background:var(--card)}
+.tab.on{background:var(--blue-tint);color:var(--blue-dark);font-weight:600}
+.style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.style-card{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:left}
+.style-card:hover{border-color:var(--blue)}
+.style-card.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--blue-tint)}
 .style-card .swatches{display:flex;gap:4px;margin-bottom:7px}
-.style-card .swatches i{width:20px;height:20px;border-radius:5px;border:1px solid rgba(60,40,20,.15)}
+.style-card .swatches i{width:20px;height:20px;border-radius:5px;border:1px solid rgba(26,34,51,.12)}
 .style-card .t{font-weight:600;font-size:13px}
 .style-card .d{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:2px}
-.style-card .rec{font-size:11px;color:var(--anchor-strong);font-weight:600}
-.counters{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:10px}
+.style-card .rec{font-size:11px;color:var(--blue);font-weight:600}
+
+/* 套图结构卡片 */
+.struct-card{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.struct-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.struct-row .t{font-size:14px;font-weight:600}
+.struct-row .t .gray{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:6px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:28px;height:28px;border:0;background:transparent;font-size:18px;color:var(--ink-2);cursor:pointer;line-height:1;border-radius:8px}
+.stepper button:hover{background:#e6eaef;color:var(--ink)}
+.stepper output{width:22px;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.struct-sub{margin-top:12px;background:#fff;border-radius:12px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;font-size:13px;color:var(--ink)}
+.struct-sub:hover{border-color:var(--blue)}
+.struct-sub .chev{color:var(--muted)}
+.selected-layouts{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px}
 .counter{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
 .counter .ctl{display:flex;align-items:center;gap:2px}
-.counter button{width:26px;height:26px;border:1px solid var(--line-strong);background:var(--raised);border-radius:6px;cursor:pointer;font-size:14px;line-height:1}
-.counter button:hover{border-color:var(--anchor);color:var(--anchor)}
-.counter output{width:30px;text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.plan-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:460px;overflow:auto;padding-right:2px}
-.plan-item{border:1px solid var(--line);border-radius:var(--radius-s);padding:10px;background:var(--panel-2)}
+.counter button{width:26px;height:26px;border:1px solid var(--line-strong);background:#fff;border-radius:6px;cursor:pointer;font-size:14px;line-height:1}
+.counter button:hover{border-color:var(--blue);color:var(--blue)}
+.counter output{width:28px;text-align:center;font-family:var(--mono)}
+.plan-list{display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:420px;overflow:auto;padding-right:2px}
+.plan-item{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
 .plan-item .head{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
-.plan-item .no{font-family:var(--mono);color:var(--anchor);font-weight:700;font-size:12px}
+.plan-item .no{font-family:var(--mono);color:var(--blue);font-weight:700;font-size:12px}
 .plan-item .type{font-weight:600;font-size:13px}
-.plan-item input,.plan-item textarea{width:100%;border:1px solid var(--line-strong);border-radius:6px;background:var(--raised);padding:6px 9px;margin-bottom:6px}
+.plan-item input,.plan-item textarea{width:100%;border:1px solid var(--line-strong);border-radius:8px;background:#fff;padding:6px 9px;margin-bottom:6px}
 .plan-item textarea{resize:vertical;line-height:1.55;font-size:12px}
-.progress{height:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
-.progress i{display:block;height:100%;width:0;background:var(--anchor);transition:width .25s ease-out}
-.progress-text{font-size:12px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
-.results-wrap{min-width:0;position:sticky;top:66px}
-.results-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.results-toolbar .count{font-size:13px;color:var(--ink-2);margin-right:auto}
-.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.result-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.result-card .imgwrap{position:relative;background:repeating-conic-gradient(#efe9df 0% 25%,#fbf8f2 0% 50%) 0 0/14px 14px;cursor:zoom-in}
+
+/* 附加功能卡片 */
+.addon-card{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.addon-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.addon-row .t{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.addon-row .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
+.tag-free{background:var(--orange);color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px}
+.genmode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.genmode-card{border:1.5px solid var(--line);background:#fff;border-radius:var(--radius);padding:13px 14px;cursor:pointer;text-align:left}
+.genmode-card .t{font-size:14px;font-weight:600}
+.genmode-card .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.genmode-card.on{border-color:var(--blue);background:var(--blue-tint)}
+.scene-row{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--card);border:0;border-radius:12px;padding:11px 14px;margin-bottom:8px;cursor:pointer;font-size:13px;color:var(--ink);text-align:left}
+.scene-row:hover{background:#e9edf2}
+.scene-row .chev{color:var(--muted)}
+
+/* 底部生成区 */
+.gen-count-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13.5px}
+.btn-generate{width:100%;height:48px;border:0;border-radius:99px;background:var(--blue);color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-generate:hover{background:var(--blue-dark)}
+.btn-generate:disabled{background:#d7dde5;color:#fff;cursor:not-allowed;opacity:1}
+.gen-sub{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)}
+.gen-sub .cancel{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;padding:2px}
+.gen-sub .cancel:not(:disabled):hover{color:var(--err)}
+.gen-sub .cancel:disabled{opacity:.4;cursor:default}
+.progress{height:6px;background:var(--card);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+.progress-text{font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.progress-text:empty{display:none}
+
+/* ---------- 右侧结果区 ---------- */
+.hero{max-width:980px;margin:4vh auto 0;text-align:center}
+.hero h1{font-size:38px;font-weight:800;letter-spacing:.01em}
+.hero .sub{margin-top:12px;font-size:15px;color:var(--ink-2)}
+.hero .sub .blue{color:var(--blue)}
+.hero-card{margin-top:34px;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:26px;display:flex;align-items:center;gap:22px;text-align:left}
+.hero-main{flex:1.15;min-width:0}
+.hero-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.hero-arrow{flex:none;color:var(--muted);font-size:26px}
+.hero-fig{margin:0}
+.hero-fig .imgbox{border-radius:14px;overflow:hidden;background:var(--card);aspect-ratio:1}
+.hero-fig img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-fig figcaption{margin-top:8px;font-size:13px;color:var(--ink-2);display:flex;gap:7px;align-items:baseline}
+.hero-fig figcaption b{color:var(--ink);font-size:14px}
+.template-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.results-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.results-toolbar .count{font-size:14px;font-weight:600;margin-right:auto}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.result-card{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.result-card .imgwrap{position:relative;background:repeating-conic-gradient(#eef1f5 0% 25%,#fff 0% 50%) 0 0/14px 14px;cursor:zoom-in}
 .result-card img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
-.result-card .tag{background:rgba(43,33,25,.88);color:#fdf6ec;font-size:11px;padding:2px 8px;border-radius:99px}
-.result-card .engine{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--raised);border:1px solid var(--line)}
+.result-card .tag{background:rgba(26,34,51,.88);color:#fff;font-size:11px;padding:2px 8px;border-radius:99px}
+.result-card .engine{font-size:11px;padding:2px 8px;border-radius:99px;background:#fff;border:1px solid var(--line)}
 .result-card .meta{display:flex;gap:6px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
-.result-card .engine.ai{color:var(--info);border-color:var(--info)}
+.result-card .engine.ai{color:var(--blue);border-color:var(--blue)}
 .result-card .engine.fallback{color:var(--warn);border-color:var(--warn)}
-.result-card .body{padding:10px 12px}
+.result-card .body{padding:11px 13px}
 .result-card .title{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .result-card .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .result-card .ops{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
-.result-card .pick{position:absolute;bottom:8px;left:8px;width:20px;height:20px;accent-color:var(--anchor);cursor:pointer}
-.empty{border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:56px 24px;text-align:center;color:var(--muted);background:var(--panel)}
-.empty .big{font-size:16px;color:var(--ink-2);font-weight:600;margin-bottom:6px}
-.modal-back{position:fixed;inset:0;background:rgba(43,33,25,.5);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
+.result-card .pick{position:absolute;bottom:8px;left:8px;width:20px;height:20px;accent-color:var(--blue);cursor:pointer}
+.empty{text-align:center}
+
+/* ---------- 弹窗 ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(26,34,51,.45);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
 .modal-back.open{display:flex}
-.modal{background:var(--panel);border-radius:14px;max-width:760px;width:100%;padding:22px;box-shadow:0 24px 60px -20px rgba(43,33,25,.5)}
+.modal{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:22px;box-shadow:0 24px 60px -20px rgba(26,34,51,.45)}
 .modal.wide{max-width:980px}
-.modal h2{font-size:17px;margin-bottom:6px}
+.modal h2{font-size:17px}
 .modal .close-row{display:flex;justify-content:space-between;align-items:center}
 .modal .body{margin-top:12px;font-size:13.5px;line-height:1.75;color:var(--ink-2)}
 .modal .body h3{font-size:14px;margin:16px 0 6px}
 .modal .body ul{margin:4px 0;padding-left:20px}
-.lightbox-img{width:100%;max-height:66vh;object-fit:contain;background:repeating-conic-gradient(#efe9df 0% 25%,#fbf8f2 0% 50%) 0 0/16px 16px;border-radius:var(--radius-s)}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fdf6ec;padding:10px 18px;border-radius:99px;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s ease-out,transform .2s ease-out;max-width:92vw;text-align:center}
+.lightbox-img{width:100%;max-height:66vh;object-fit:contain;background:repeating-conic-gradient(#eef1f5 0% 25%,#fff 0% 50%) 0 0/16px 16px;border-radius:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.history-item,.batch-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:var(--radius-s);padding:10px;margin-bottom:10px;background:var(--panel-2)}
-.history-item img,.batch-item img{width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none}
+.history-item,.batch-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--card)}
+.history-item img,.batch-item img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
 .history-item .grow,.batch-item .grow{flex:1;min-width:0}
 .history-item .t,.batch-item .t{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .history-item .d,.batch-item .d{font-size:12px;color:var(--muted)}
-.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--raised)}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
 .status-line{font-size:12.5px;margin-top:8px;min-height:18px}
 .status-line.ok{color:var(--ok)} .status-line.err{color:var(--err)} .status-line.warn{color:var(--warn)}
-textarea.output{width:100%;min-height:220px;border:1px solid var(--line-strong);border-radius:var(--radius-s);padding:12px;line-height:1.75;background:var(--raised);resize:vertical}
-.side-nav{position:sticky;top:66px;display:flex;flex-direction:column;gap:6px}
-.side-nav button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 4px;cursor:pointer;font-size:12.5px;color:var(--ink-2);line-height:1.35;transition:border-color .15s ease-out,background .15s ease-out}
-.side-nav button:hover{border-color:var(--anchor)}
-.side-nav button.on{background:var(--anchor-tint);border-color:var(--anchor);color:var(--anchor-strong);font-weight:700;box-shadow:inset 0 0 0 1px var(--anchor)}
-.side-nav .new{font-size:10px;color:var(--anchor);font-weight:700}
-.mode-desc{font-size:13px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin-bottom:12px}
-@media (max-width:1080px){.layout{grid-template-columns:minmax(0,1fr)}.side-nav{position:static;flex-direction:row;flex-wrap:wrap}.side-nav button{flex:1;min-width:96px}.results-wrap{position:static}}
-@media (max-width:640px){
-  .topbar{flex-wrap:wrap;padding:10px 14px}.brand .sub{display:none}
-  .layout{padding:12px 12px 32px}.grid2,.grid3{grid-template-columns:1fr}
-  .style-grid{grid-template-columns:1fr 1fr}.thumbs{grid-template-columns:1fr 1fr}
-  .counters{grid-template-columns:1fr}.results{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-  .btn{padding:0 10px}
+textarea.output{width:100%;min-height:300px;border:1px solid var(--line-strong);border-radius:12px;padding:12px;line-height:1.75;background:#fff;resize:vertical}
+
+/* 版式弹窗顶部四卡 */
+.layout-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 6px}
+.layout-cat{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;cursor:pointer;text-align:left}
+.layout-cat .t{font-size:14px;font-weight:700}
+.layout-cat .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+.layout-cat.on{border-color:var(--blue);background:var(--blue-tint)}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.modal-foot .btn{border-radius:99px;height:38px;padding:0 22px}
+
+@media (max-width:1080px){
+  body{overflow:auto}
+  .layout{flex-direction:column}
+  .side-nav{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .side-nav button{min-height:56px;flex:1;min-width:76px}
+  .controls{width:auto;border-right:0}
+  .form-scroll{overflow:visible}
+  .results-wrap{overflow:visible}
+  .hero-card{flex-direction:column}
+  .hero-arrow{transform:rotate(90deg)}
+  .layout-cats{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -164,218 +278,256 @@ textarea.output{width:100%;min-height:220px;border:1px solid var(--line-strong);
 <body>
 <header class="topbar">
   <div class="brand">
-    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="#b44a1e"/><rect x="16" y="2" width="12" height="12" rx="3" fill="#2b2119"/><rect x="2" y="16" width="12" height="12" rx="3" fill="#d9c6ae"/><rect x="16" y="16" width="12" height="12" rx="3" fill="#b44a1e" opacity=".45"/></svg>
-    <div><div class="name">套图工坊</div></div>
-    <div class="sub">AI 商品套图 · 本地引擎开箱可用</div>
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="11" height="11" rx="3" fill="#2e6bff"/><rect x="15" y="2" width="11" height="11" rx="3" fill="#1a2233"/><rect x="2" y="15" width="11" height="11" rx="3" fill="#c9d6f2"/><rect x="15" y="15" width="11" height="11" rx="3" fill="#2e6bff" opacity=".45"/></svg>
+    <div class="name">套图工坊</div>
   </div>
+  <div class="mode-name" id="modeName">商品套图</div>
+  <button class="pill-btn" id="btnNewTask">+ 新建任务</button>
+  <button class="pill-btn" id="btnBatchTop">批量生成</button>
   <div class="spacer"></div>
-  <button class="btn ghost" id="btnBatchTop">批量生成</button>
-  <button class="btn ghost" id="btnHistory">生成记录</button>
-  <button class="btn ghost" id="btnUsage">本地账户</button>
-  <button class="btn ghost" id="btnApi">API 设置</button>
-  <button class="btn ghost" id="btnHelp">使用说明</button>
-  <button class="btn" id="btnNewTask">新建任务</button>
+  <button class="pill-btn" id="btnApi">API 设置</button>
+  <button class="pill-btn" id="btnHistory">生成记录</button>
+  <button class="pill-btn" id="btnUsage">本地账户</button>
+  <button class="pill-btn" id="btnHelp" aria-label="使用说明" title="使用说明">?</button>
 </header>
 
 <main class="layout">
 <nav class="side-nav" aria-label="功能导航">
-  <button data-mode="product" class="on">商品套图</button>
-  <button data-mode="aplus">A+详情</button>
-  <button data-mode="replica">爆款图复刻</button>
-  <button data-mode="fashion">服饰穿戴</button>
-  <button data-mode="restore">商品图还原<br><span class="new">New</span></button>
-  <button data-mode="social">带货图文</button>
+  <button data-mode="product" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>商品套图</button>
+  <button data-mode="aplus"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16"/></svg>A+详情</button>
+  <button data-mode="replica"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>爆款图复刻</button>
+  <button data-mode="fashion"><svg viewBox="0 0 24 24"><path d="M8 4 3 8l3 3 2-1v10h8V10l2 1 3-3-5-4a4 4 0 0 1-8 0z"/></svg>服饰穿戴</button>
+  <button data-mode="restore"><span class="new">New</span><svg viewBox="0 0 24 24"><path d="M5 19 15 9M15 4l.9 2.1L18 7l-2.1.9L15 10l-.9-2.1L12 7l2.1-.9L15 4zM19 13l.6 1.4L21 15l-1.4.6L19 17l-.6-1.4L17 15l1.4-.6L19 13z"/></svg>商品图还原</button>
+  <button data-mode="social"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V5z"/><path d="M8 8h8M8 11h5"/></svg>带货图文</button>
 </nav>
+
 <section class="controls" aria-label="生成设置">
-  <!-- 1 上传 -->
-  <div class="panel">
-    <h2><span class="step">01</span>商品原图</h2>
-    <p class="hint">上传同一产品的照片，最多 6 张。第一张为主图，可拖拽排序。纯色或浅色背景会自动抠图，复杂背景请调高容差或关闭抠图改用原图框选合成。</p>
+<div class="form-scroll" id="formScroll">
+
+  <!-- 商品原图 -->
+  <div class="sec">
+    <div class="sec-head"><h2 id="uploadTitle">商品原图</h2>
+      <button class="link-btn" id="btnLibrary">历史图片</button></div>
     <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传商品图片">
-      <div class="big">点击上传，或把图片拖到这里</div>
-      <div class="small">支持粘贴剪贴板图片（Ctrl+V）· JPG / PNG / WebP · 最多 6 张</div>
+      <span class="upload-pill">上传图片</span>
+      <span class="small" id="uploadHint">同一产品，最多6张。</span>
     </div>
     <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    <div class="row mt">
-      <input type="url" id="urlInput" placeholder="粘贴图片 URL 导入" style="flex:1;min-width:180px;height:34px;padding:0 10px;border:1px solid var(--line-strong);border-radius:7px;background:var(--raised)">
-      <button class="btn" id="btnUrlImport">导入 URL</button>
-      <button class="btn" id="btnSample">载入示例商品</button>
-      <button class="btn" id="btnLibrary">历史图片</button>
-      <button class="btn" id="btnCollect">采集导入</button>
+    <button class="collect-link" id="btnCollect">采集插件 &gt;</button>
+    <div id="collectRow" hidden>
+      <div class="row" style="margin-top:6px">
+        <input type="url" id="urlInput" placeholder="粘贴图片 URL 导入" style="flex:1;min-width:150px;height:34px;padding:0 10px;border:1px solid var(--line-strong);border-radius:10px;background:#fff">
+        <button class="btn small" id="btnUrlImport">导入 URL</button>
+        <button class="btn small" id="btnSample">载入示例商品</button>
+      </div>
+      <p class="hint" style="margin:6px 0 0">也可以直接 Ctrl+V 粘贴剪贴板图片，或把图片拖到上传框。</p>
     </div>
     <div class="thumbs" id="thumbs"></div>
-    <div class="row mt">
-      <label class="switch"><input type="checkbox" id="cutToggle" checked> 自动抠图（去纯色/浅色背景）</label>
-      <button class="btn small" id="btnRecut">重新抠图</button>
-    </div>
-    <div class="slider-row"><span>抠图容差</span><input type="range" id="cutTol" min="10" max="140" value="52"><output id="cutTolOut">52</output></div>
-    <div class="slider-row"><span>边缘羽化</span><input type="range" id="cutFeather" min="0" max="6" value="1"><output id="cutFeatherOut">1</output></div>
-    <div class="slider-row"><span>边缘清理</span><input type="range" id="cutClean" min="0" max="4" value="1"><output id="cutCleanOut">1</output></div>
-    <div class="status-line" id="cutStatus"></div>
+    <details class="fold" id="cutFold">
+      <summary>抠图设置</summary>
+      <div class="row" style="margin-top:6px">
+        <label class="switch"><input type="checkbox" id="cutToggle" checked> 自动抠图（去纯色/浅色背景）</label>
+        <button class="btn small" id="btnRecut">重新抠图</button>
+      </div>
+      <div class="slider-row"><span>抠图容差</span><input type="range" id="cutTol" min="10" max="140" value="52"><output id="cutTolOut">52</output></div>
+      <div class="slider-row"><span>边缘羽化</span><input type="range" id="cutFeather" min="0" max="6" value="1"><output id="cutFeatherOut">1</output></div>
+      <div class="slider-row"><span>边缘清理</span><input type="range" id="cutClean" min="0" max="4" value="1"><output id="cutCleanOut">1</output></div>
+      <div class="status-line" id="cutStatus"></div>
+    </details>
   </div>
 
-  <!-- 2 生成设置 -->
-  <div class="panel">
-    <h2><span class="step">02</span>生成设置</h2>
-    <p class="hint">平台规范会真实影响本地版式（主图背景、文字密度、占比）和 AI 提示词。</p>
-    <div class="grid2">
-      <div class="field"><label for="platform">目标平台</label><select id="platform"></select></div>
-      <div class="field"><label for="country">国家 / 地区</label><select id="country"></select></div>
-      <div class="field"><label for="language">文案语言</label><select id="language"></select></div>
-      <div class="field"><label for="ratio">图片比例</label><select id="ratio"></select></div>
-      <div class="field"><label for="longEdge">分辨率（长边）</label><select id="longEdge">
-        <option value="1024">1K（1024）</option><option value="2048" selected>2K（2048）</option>
-        <option value="800">800 px</option><option value="1200">1200 px</option>
-        <option value="1600">1600 px</option><option value="2000">2000 px</option></select></div>
-      <div class="field"><label for="format">导出格式</label><select id="format">
-        <option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></div>
-    </div>
-    <div class="slider-row"><span>JPG/WebP 质量</span><input type="range" id="quality" min="50" max="100" value="92"><output id="qualityOut">92</output></div>
-    <div class="grid3" style="margin-top:10px">
-      <div class="field" id="customPlatformWrap" hidden><label>自定义平台</label><input type="text" id="customPlatform" placeholder="输入平台名称"></div>
-      <div class="field" id="customCountryWrap" hidden><label>自定义国家/地区</label><input type="text" id="customCountry" placeholder="输入国家或地区"></div>
-      <div class="field" id="customLanguageWrap" hidden><label>自定义语言</label><input type="text" id="customLanguage" placeholder="输入语言名称"></div>
-    </div>
-    <div class="spec-box" id="platformSpec"></div>
-  </div>
-
-  <!-- 3 卖点 -->
-  <div class="panel">
-    <h2><span class="step">03</span>商品卖点与生成要求</h2>
-    <p class="hint">填得越具体，本地版式文案和 AI 提示词越准。下方词库点击即可插入到所选字段。</p>
-    <div class="grid2">
-      <div class="field"><label for="pName">产品名称</label><input type="text" id="pName" placeholder="例：316不锈钢保温杯 500ml"></div>
-      <div class="field"><label for="pCategory">商品类目</label><select id="pCategory"></select></div>
-      <div class="field"><label for="pBrand">品牌名（可空）</label><input type="text" id="pBrand" placeholder="例：山外山"></div>
-      <div class="field"><label for="pAudience">适用人群</label><input type="text" id="pAudience" placeholder="例：上班族、学生、宝妈"></div>
-    </div>
-    <div class="field" style="margin-top:10px"><label for="pSelling">核心卖点（逗号或换行分隔）</label>
-      <textarea id="pSelling" rows="3" placeholder="例：24小时长效保温，一键弹盖单手开合，316食品级内胆"></textarea></div>
-    <div class="grid2" style="margin-top:10px">
-      <div class="field"><label for="pScene">期望场景</label><input type="text" id="pScene" placeholder="例：办公桌、通勤车内、户外露营"></div>
-      <div class="field"><label for="pParams">具体参数（每行一条）</label><textarea id="pParams" rows="3" placeholder="容量：500ml&#10;材质：316不锈钢&#10;尺寸：高22cm 直径6.5cm"></textarea></div>
-      <div class="field"><label for="pKeep">必须保留</label><input type="text" id="pKeep" placeholder="例：瓶身LOGO、原有配色"></div>
-      <div class="field"><label for="pBan">禁用词 / 禁忌</label><input type="text" id="pBan" placeholder="例：不要出现竞品、不要夸大功效"></div>
-    </div>
-    <div class="row mt">
-      <button class="btn primary" id="btnAiWrite">AI 帮写卖点</button>
-      <span style="font-size:12px;color:var(--muted)">配置了 LLM API 时调用模型；未配置时用本地规则生成完整段落与标题候选。</span>
-    </div>
-    <div class="field" style="margin-top:10px"><label for="pBrief">卖点段落 / 生成要求（AI 帮写结果，可编辑）</label>
-      <textarea id="pBrief" rows="4" placeholder="点击「AI 帮写卖点」生成，或手动填写对整套图的画面要求"></textarea></div>
-    <div class="row mt">
-      <label style="font-size:12px;color:var(--ink-2)">词库插入到</label>
-      <select id="lexTarget" style="height:30px;border:1px solid var(--line-strong);border-radius:7px;background:var(--raised);padding:0 8px">
-        <option value="pSelling">核心卖点</option><option value="pScene">期望场景</option>
-        <option value="pAudience">适用人群</option><option value="pBrief">生成要求</option><option value="pBan">禁用词</option>
-      </select>
-      <span style="font-size:12px;color:var(--muted)" id="lexCount"></span>
-    </div>
-    <div class="tabs" id="lexTabs" style="margin-top:10px"></div>
-    <div class="chips" id="lexChips"></div>
-  </div>
-
-  <!-- 4 风格 -->
-  <div class="panel">
-    <h2><span class="step">04</span>爆款风格分析</h2>
-    <p class="hint">分析商品图主色、明暗、饱和度与背景复杂度，结合类目推荐风格。选中的风格会真实改变本地配色版式与 AI 提示词。</p>
+  <!-- 爆款参考图（复刻模式） -->
+  <div class="sec" id="replicaRef" hidden>
+    <div class="sec-head"><h2>参考图</h2></div>
     <div class="row">
-      <label class="switch"><input type="checkbox" id="styleToggle"> 爆款风格分析</label>
-      <span style="font-size:12px;color:var(--muted)">默认关闭，开启后可分析并推荐风格</span>
+      <button class="btn" id="btnReplicaTemplate">选择模板</button>
+      <button class="btn" id="btnRefStyleReplica">上传爆款参考图</button>
     </div>
-    <div class="row mt" id="analyzeRow" hidden>
-      <button class="btn" id="btnAnalyze">分析我的商品图</button>
-      <button class="btn" id="btnRefStyle">上传爆款参考图提取风格</button>
-      <input type="file" id="refInput" accept="image/*" hidden>
-    </div>
-    <div class="spec-box" id="analysisBox" hidden></div>
-    <div class="style-grid" id="styleGrid"></div>
+    <p class="hint" style="margin:8px 0 0">复刻参考图的构图与风格：本地提取其配色生成专属风格，模板即卖点图版式库。</p>
   </div>
 
-  <!-- 5 结构 -->
-  <div class="panel">
-    <h2><span class="step">05</span>套图结构配置</h2>
-    <p class="hint">默认白底图 0、卖点图 3、场景图 2、其他 2，共 7 张；总数下限 7、上限 20。「其他」默认 AI 智能匹配（对比图、尺寸图等），可展开高级分配微调。</p>
-    <div class="row" role="radiogroup" aria-label="结构模式">
-      <label class="switch"><input type="radio" name="structMode" value="smart"> 智能匹配</label>
-      <label class="switch"><input type="radio" name="structMode" value="custom" checked> 自定义</label>
-      <button class="btn small" id="btnBuildPlan">生成套图计划</button>
-      <span id="structTotal" style="font-size:12.5px;color:var(--ink-2)"></span>
+  <!-- 商品图还原推荐场景 -->
+  <div class="sec" id="restoreScenes" hidden>
+    <div class="sec-head"><h2>推荐场景：</h2></div>
+    <button class="scene-row" data-scene="修正商品细节变化，还原真实细节与结构">商品细节变化<span class="chev">&gt;</span></button>
+    <button class="scene-row" data-scene="修正 Logo、文字与图案，恢复清晰正确的品牌标识">Logo、文字与图案<span class="chev">&gt;</span></button>
+    <button class="scene-row" data-scene="修正商品大小与位置比例，恢复真实尺寸关系">商品大小与位置<span class="chev">&gt;</span></button>
+    <button class="scene-row" data-scene="修正服饰版型，恢复自然垂感与合身剪裁">服饰版型<span class="chev">&gt;</span></button>
+    <button class="scene-row" data-scene="修正服饰材质质感，恢复面料纹理与光泽">服饰材质<span class="chev">&gt;</span></button>
+  </div>
+
+  <!-- 生成设置 -->
+  <div class="sec">
+    <div class="sec-head"><h2>生成设置</h2>
+      <button class="link-btn" id="btnGenToggle">展开</button></div>
+    <div class="set-grid">
+      <select id="platform" aria-label="目标平台"></select>
+      <select id="country" aria-label="国家/地区"></select>
+      <select id="language" aria-label="文案语言"></select>
+      <select id="ratio" aria-label="图片比例"></select>
     </div>
-    <div class="counters" id="counters"></div>
-    <details id="otherAdvanced" style="margin-top:12px">
-      <summary style="cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600">展开「其他」高级分配（默认 AI 智能匹配：模特/细节/尺寸/对比/包装/多角度/SKU/信任）</summary>
+    <div id="genSettingsExtra" hidden>
+      <div class="set-full">
+        <select id="longEdge" aria-label="分辨率">
+          <option value="1024">分辨率：1K</option>
+          <option value="2048" selected>分辨率：2K（推荐）</option>
+          <option value="4096">分辨率：4K</option>
+        </select>
+      </div>
+      <details class="fold">
+        <summary>高级设置（导出格式 / 引擎 / 平台规范）</summary>
+        <div class="grid2" style="margin-top:8px">
+          <div class="field"><label for="format">导出格式</label><select id="format">
+            <option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></div>
+          <div class="field" id="customPlatformWrap" hidden><label>自定义平台</label><input type="text" id="customPlatform" placeholder="输入平台名称"></div>
+          <div class="field" id="customCountryWrap" hidden><label>自定义国家/地区</label><input type="text" id="customCountry" placeholder="输入国家或地区"></div>
+          <div class="field" id="customLanguageWrap" hidden><label>自定义语言</label><input type="text" id="customLanguage" placeholder="输入语言名称"></div>
+        </div>
+        <div class="slider-row"><span>JPG/WebP 质量</span><input type="range" id="quality" min="50" max="100" value="92"><output id="qualityOut">92</output></div>
+        <div class="row mt" role="radiogroup" aria-label="生成引擎">
+          <label class="switch"><input type="radio" name="engine" value="auto" checked> 智能（配了 Key 用 AI，否则本地）</label>
+          <label class="switch"><input type="radio" name="engine" value="local"> 本地引擎（免费）</label>
+          <label class="switch"><input type="radio" name="engine" value="ai"> AI 图片 API</label>
+          <button class="btn small" id="btnApi2">配置 API</button>
+        </div>
+        <div class="spec-box" id="platformSpec"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- 商品卖点 -->
+  <div class="sec">
+    <div class="sec-head"><h2>商品卖点&amp;生成要求</h2>
+      <button class="btn outline-blue" id="btnAiWrite">AI 帮写</button></div>
+    <textarea class="brief-main" id="pMain" rows="5" placeholder="建议包含：&#10;1. 产品名称&#10;2. 核心卖点&#10;3. 适用人群&#10;4. 期望场景&#10;5. 具体参数"></textarea>
+    <details class="fold" id="detailFold">
+      <summary>详细设置（类目/人群/参数/词库）</summary>
+      <div class="grid2" style="margin-top:8px">
+        <div class="field"><label for="pName">产品名称</label><input type="text" id="pName" placeholder="例：316不锈钢保温杯 500ml"></div>
+        <div class="field"><label for="pCategory">商品类目</label><select id="pCategory"></select></div>
+        <div class="field"><label for="pBrand">品牌名（可空）</label><input type="text" id="pBrand" placeholder="例：山外山"></div>
+        <div class="field"><label for="pAudience">适用人群</label><input type="text" id="pAudience" placeholder="例：上班族、学生、宝妈"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="pSelling">核心卖点（逗号或换行分隔）</label>
+        <textarea id="pSelling" rows="3" placeholder="例：24小时长效保温，一键弹盖单手开合，316食品级内胆"></textarea></div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label for="pScene">期望场景</label><input type="text" id="pScene" placeholder="例：办公桌、通勤车内、户外露营"></div>
+        <div class="field"><label for="pParams">具体参数（每行一条）</label><textarea id="pParams" rows="3" placeholder="容量：500ml&#10;材质：316不锈钢&#10;尺寸：高22cm 直径6.5cm"></textarea></div>
+        <div class="field"><label for="pKeep">必须保留</label><input type="text" id="pKeep" placeholder="例：瓶身LOGO、原有配色"></div>
+        <div class="field"><label for="pBan">禁用词 / 禁忌</label><input type="text" id="pBan" placeholder="例：不要出现竞品、不要夸大功效"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="pBrief">卖点段落 / 生成要求（AI 帮写结果，与上方文本框同步）</label>
+        <textarea id="pBrief" rows="4" placeholder="点击「AI 帮写」生成，或手动填写对整套图的画面要求"></textarea></div>
+      <div class="row mt">
+        <label style="font-size:12px;color:var(--ink-2)">词库插入到</label>
+        <select id="lexTarget" style="height:30px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;padding:0 8px">
+          <option value="pSelling">核心卖点</option><option value="pScene">期望场景</option>
+          <option value="pAudience">适用人群</option><option value="pBrief">生成要求</option><option value="pBan">禁用词</option>
+        </select>
+        <span style="font-size:12px;color:var(--muted)" id="lexCount"></span>
+      </div>
+      <div class="tabs" id="lexTabs" style="margin-top:10px"></div>
+      <div class="chips" id="lexChips"></div>
+    </details>
+  </div>
+
+  <!-- 套图结构 -->
+  <div class="sec">
+    <div class="sec-head"><h2>套图结构配置</h2></div>
+    <div id="counters"></div>
+    <details class="fold" id="otherAdvanced">
+      <summary>展开「其他」高级分配（模特/细节/尺寸/对比/包装/多角度/SKU/信任）</summary>
       <div class="counters" id="otherCounters"></div>
       <div class="row mt"><button class="btn small" id="btnOtherAi">恢复 AI 智能分配</button>
       <span style="font-size:12px;color:var(--muted)">手动调整后，「其他」总数以子项之和为准</span></div>
     </details>
-    <div class="row mt">
-      <button class="btn" id="btnLayoutPicker">选择卖点图版式参考</button>
-      <span style="font-size:12px;color:var(--muted)">推荐版式 70 个 + 我的版式</span>
-    </div>
-    <div class="spec-box" id="selectedLayouts"></div>
-    <div class="plan-list" id="planList"></div>
+    <details class="fold" id="planFold">
+      <summary>查看套图计划</summary>
+      <div class="row" role="radiogroup" aria-label="结构模式" style="margin-top:6px">
+        <label class="switch"><input type="radio" name="structMode" value="smart"> 智能匹配</label>
+        <label class="switch"><input type="radio" name="structMode" value="custom" checked> 自定义</label>
+        <button class="btn small" id="btnBuildPlan">重新生成计划</button>
+        <span id="structTotal" style="font-size:12.5px;color:var(--ink-2)"></span>
+      </div>
+      <div class="plan-list" id="planList"></div>
+    </details>
   </div>
 
-  <!-- 6 生成 -->
-  <div class="panel">
-    <h2><span class="step">06</span>生成套图</h2>
-    <p class="hint">本地引擎无需任何 API 即可完整出图；AI 模式调用你配置的图片模型，失败的单张自动回退本地引擎并标明原因。</p>
-    <div class="row" role="radiogroup" aria-label="生成引擎">
-      <label class="switch"><input type="radio" name="engine" value="local" checked> 本地引擎（免费）</label>
-      <label class="switch"><input type="radio" name="engine" value="ai"> AI 图片 API</label>
-      <button class="btn small" id="btnApi2">配置 API</button>
+  <!-- 带货图文专属 -->
+  <div class="sec" id="socialBlock" hidden>
+    <div class="addon-card">
+      <div class="addon-row">
+        <div><div class="t">图片不加文字</div><div class="d">开启后整套图不叠加标题与卖点字</div></div>
+        <label class="switch"><input type="checkbox" id="noTextToggle"></label>
+      </div>
     </div>
-    <div class="row mt">
-      <label class="switch"><input type="checkbox" id="copyToggle" checked> 商品上架文案生成（限免）</label>
+    <div class="genmode-grid" role="radiogroup" aria-label="生成模式">
+      <button class="genmode-card on" data-genmode="ai"><div class="t">AI智能生成</div><div class="d">按卖点与风格智能出图</div></button>
+      <button class="genmode-card" data-genmode="template"><div class="t">模板生成</div><div class="d">套用右侧模板风格本地出图</div></button>
     </div>
-    <div class="row mt">
-      <button class="btn primary" id="btnGenerate" style="height:40px;padding:0 22px;font-size:14px">开始生成套图</button>
-      <button class="btn" id="btnCancelGen" disabled>取消生成</button>
-      <span style="font-size:12px;color:var(--muted)"><span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> 快速生成</span>
+  </div>
+
+  <!-- 附加功能 -->
+  <div class="sec">
+    <div class="sec-head"><h2>附加功能</h2></div>
+    <div class="addon-card">
+      <div class="addon-row">
+        <div><div class="t">爆款风格分析</div>
+        <div class="d">上传一张爆款参考图，分析其视觉风格并应用到整套图片。</div></div>
+        <label class="switch"><input type="checkbox" id="styleToggle"></label>
+      </div>
+      <div id="styleExpand" hidden>
+        <div class="row mt" id="analyzeRow" hidden>
+          <button class="btn small" id="btnAnalyze">分析我的商品图</button>
+          <button class="btn small" id="btnRefStyle">上传爆款参考图提取风格</button>
+          <input type="file" id="refInput" accept="image/*" hidden>
+        </div>
+        <div class="spec-box" id="analysisBox" hidden></div>
+        <div class="style-grid" id="styleGrid"></div>
+      </div>
     </div>
+    <div class="addon-card" id="copyCard">
+      <div class="addon-row">
+        <div><div class="t">商品上架文案生成<span class="tag-free">限免</span></div>
+        <div class="d">智能生成多语言商品上架文案</div></div>
+        <label class="switch"><input type="checkbox" id="copyToggle" checked></label>
+      </div>
+      <div class="row mt"><button class="btn small" id="btnOpenCopy">查看 / 生成文案</button></div>
+    </div>
+    <div class="addon-card" id="socialCopyCard" hidden>
+      <div class="addon-row">
+        <div><div class="t">社媒帖子发布文案</div>
+        <div class="d">生成配套的社媒帖子文案与话题标签</div></div>
+        <label class="switch"><input type="checkbox" id="socialCopyToggle" checked></label>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /form-scroll -->
+
+  <!-- 底部生成区 -->
+  <div class="gen-footer">
     <div class="progress" id="genProgressWrap" hidden><i id="genProgress"></i></div>
     <div class="progress-text" id="genStatus"></div>
-  </div>
-
-  <!-- 7 文案 -->
-  <div class="panel">
-    <h2><span class="step">07</span>商品上架文案</h2>
-    <p class="hint">生成多版本标题、5 条卖点、详情文案、规格表、搜索关键词、主图短文案与 FAQ。未配置 LLM 时为本地模板生成，外语为框架词模板，不冒充专业翻译。</p>
-    <div class="row">
-      <button class="btn primary" id="btnCopyGen">生成上架文案</button>
-      <button class="btn" id="btnCopyCopy">复制文案</button>
-      <button class="btn" id="btnCopyDownload">下载 TXT</button>
+    <div class="gen-count-row" id="countRow" hidden>
+      <span>张数</span>
+      <span class="stepper">
+        <button id="countMinus" aria-label="减少张数">−</button>
+        <output id="countOut">7</output>
+        <button id="countPlus" aria-label="增加张数">+</button>
+      </span>
     </div>
-    <textarea class="output" id="copyOutput" style="margin-top:12px" placeholder="生成的上架文案会出现在这里，可直接编辑"></textarea>
-  </div>
-
-  <!-- 8 批量 -->
-  <div class="panel" id="batchPanel">
-    <h2><span class="step">08</span>批量生成与夜间托管</h2>
-    <p class="hint">全局参数统一使用当前平台、风格与结构；每个任务可单独调整名称与卖点。即时生成或夜间托管（本地执行不收费）均可。托管到点自动执行的前提是本页面保持打开，关闭页面不会在后台运行。</p>
-    <div class="row">
-      <button class="btn" id="btnAddBatch">把当前商品加入批量队列</button>
-      <button class="btn primary" id="btnRunBatch">开始批量生成</button>
-      <button class="btn" id="btnCancelBatch" disabled>取消队列</button>
-      <button class="btn" id="btnNotify">通知设置</button>
-      <button class="btn" id="btnHistory2">生成记录</button>
+    <button class="btn-generate" id="btnGenerate" disabled>一键生成套图与商品上架文案（7张）</button>
+    <div class="gen-sub">
+      <span id="engineHint">当前引擎：本地引擎（免费）</span>
+      <button class="cancel" id="btnCancelGen" disabled>取消生成</button>
     </div>
-    <div id="batchList" style="margin-top:12px"></div>
-    <div class="row mt">
-      <label style="font-size:12.5px;color:var(--ink-2)">托管开始时间</label>
-      <input type="time" id="scheduleTime" style="height:32px;border:1px solid var(--line-strong);border-radius:7px;padding:0 8px;background:var(--raised)">
-      <button class="btn small" id="btnSchedule">保存托管计划</button>
-      <button class="btn small ghost" id="btnScheduleClear">取消托管</button>
-    </div>
-    <div class="status-line" id="scheduleStatus"></div>
-    <div class="progress-text" id="batchStatus"></div>
   </div>
 </section>
 
 <section class="results-wrap" aria-label="生成结果">
-  <div class="mode-desc" id="modeDesc">商品套图：标准电商套图，白底、卖点、场景、细节一整套</div>
-  <div class="results-toolbar">
+  <div id="modeDesc" hidden>商品套图：标准电商套图，白底、卖点、场景、细节一整套</div>
+  <div class="results-toolbar" id="resultsToolbar" hidden>
     <span class="count" id="resultCount">还没有生成结果</span>
     <button class="btn small primary" id="btnModeAction" hidden>模式动作</button>
     <button class="btn small" id="btnSelectAll">全选</button>
@@ -387,13 +539,67 @@ textarea.output{width:100%;min-height:220px;border:1px solid var(--line-strong);
     <button class="btn small" id="btnImportProject">导入项目 JSON</button>
     <input type="file" id="projectInput" accept=".json,application/json" hidden>
   </div>
-  <div class="empty" id="resultsEmpty">
-    <div class="big">套图会生成在这里</div>
-    <div>先上传商品图（或载入示例商品），确认套图计划，然后点「开始生成套图」。<br>本地引擎无需 API，离线也能完整出图。</div>
+  <div class="empty hero" id="resultsEmpty">
+    <h1 id="heroTitle">AI商品套图</h1>
+    <div class="sub" id="heroSub">上传商品图，AI 即刻生成<span class="blue">符合多电商平台规范</span>的高转化率商品套图。</div>
+    <div class="template-row" id="socialTemplates" hidden></div>
+    <div class="hero-card">
+      <figure class="hero-fig hero-main">
+        <div class="imgbox"><img id="heroImg1" alt="主图示例"></div>
+        <figcaption><b>01</b> 主图 (白底/合规)</figcaption>
+      </figure>
+      <div class="hero-arrow" aria-hidden="true">→</div>
+      <div class="hero-grid">
+        <figure class="hero-fig"><div class="imgbox"><img id="heroImg2" alt="场景展示示例"></div>
+          <figcaption><b>02</b> 场景展示</figcaption></figure>
+        <figure class="hero-fig"><div class="imgbox"><img id="heroImg3" alt="模特场景图示例"></div>
+          <figcaption><b>03</b> 模特场景图</figcaption></figure>
+        <figure class="hero-fig"><div class="imgbox"><img id="heroImg4" alt="细节说明示例"></div>
+          <figcaption><b>04</b> 细节说明</figcaption></figure>
+        <figure class="hero-fig"><div class="imgbox"><img id="heroImg5" alt="卖点详解示例"></div>
+          <figcaption><b>05</b> 卖点详解</figcaption></figure>
+      </div>
+    </div>
   </div>
   <div class="results" id="results"></div>
 </section>
 </main>
+
+<!-- 上架文案弹窗 -->
+<div class="modal-back" id="copyModal"><div class="modal wide" role="dialog" aria-label="商品上架文案">
+  <div class="close-row"><h2>商品上架文案</h2><button class="btn ghost" data-close="copyModal">关闭</button></div>
+  <p class="hint" style="margin-top:6px">多版本标题、5 条卖点、详情文案、规格表、搜索关键词、主图短文案与 FAQ。未配置 LLM 时为本地模板生成，外语为框架词模板，不冒充专业翻译。</p>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="btnCopyGen">生成上架文案</button>
+    <button class="btn" id="btnCopyCopy">复制文案</button>
+    <button class="btn" id="btnCopyDownload">下载 TXT</button>
+  </div>
+  <textarea class="output" id="copyOutput" style="margin-top:12px" placeholder="生成的上架文案会出现在这里，可直接编辑"></textarea>
+</div></div>
+
+<!-- 批量生成弹窗 -->
+<div class="modal-back" id="batchModal"><div class="modal wide" role="dialog" aria-label="批量生成">
+  <div class="close-row"><h2>批量生成与夜间托管</h2><button class="btn ghost" data-close="batchModal">关闭</button></div>
+  <div id="batchPanel">
+    <p class="hint" style="margin-top:6px">全局参数统一使用当前平台、风格与结构；每个任务可单独调整名称与卖点。托管到点自动执行的前提是本页面保持打开，关闭页面不会在后台运行。</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="btnAddBatch">把当前商品加入批量队列</button>
+      <button class="btn primary" id="btnRunBatch">开始批量生成</button>
+      <button class="btn" id="btnCancelBatch" disabled>取消队列</button>
+      <button class="btn" id="btnNotify">通知设置</button>
+      <button class="btn" id="btnHistory2">生成记录</button>
+    </div>
+    <div id="batchList" style="margin-top:12px"></div>
+    <div class="row mt">
+      <label style="font-size:12.5px;color:var(--ink-2)">托管开始时间</label>
+      <input type="time" id="scheduleTime" style="height:32px;border:1px solid var(--line-strong);border-radius:8px;padding:0 8px;background:#fff">
+      <button class="btn small" id="btnSchedule">保存托管计划</button>
+      <button class="btn small ghost" id="btnScheduleClear">取消托管</button>
+    </div>
+    <div class="status-line" id="scheduleStatus"></div>
+    <div class="progress-text" id="batchStatus"></div>
+  </div>
+</div></div>
 
 <!-- API 设置 -->
 <div class="modal-back" id="apiModal"><div class="modal wide" role="dialog" aria-label="API 设置">
@@ -509,13 +715,23 @@ textarea.output{width:100%;min-height:220px;border:1px solid var(--line-strong);
   </div>
 </div></div>
 
-<div class="modal-back" id="layoutModal"><div class="modal wide" role="dialog" aria-label="卖点图版式库">
-  <div class="close-row"><h2>选择卖点图版式参考</h2><button class="btn ghost" data-close="layoutModal">关闭</button></div>
-  <p class="hint" style="font-size:12.5px;color:var(--muted)">推荐版式 70 个，点击多选；已选版式按顺序每种生成 1 张卖点图，剩余卖点图由智能版式补齐。每个版式真实改变标题位置、窗格形状与数量、装饰与构图。</p>
+<div class="modal-back" id="layoutModal"><div class="modal wide" role="dialog" aria-label="卖点图版式参考">
+  <div class="close-row"><h2>卖点图版式参考</h2><button class="btn ghost" data-close="layoutModal">关闭</button></div>
+  <p class="hint" style="margin-top:6px">选择卖点图的版式参考，已选版式按顺序每种生成 1 张卖点图，剩余卖点图由智能版式补齐。下方 70 个推荐版式可多选，每个版式真实改变标题位置、窗格形状与构图。</p>
+  <div class="layout-cats">
+    <button class="layout-cat on" data-layoutcat="smart"><div class="t">智能匹配</div><div class="d">不指定版式，AI 按卖点智能排版</div></button>
+    <button class="layout-cat" data-layoutcat="leftright"><div class="t">左右分栏</div><div class="d">商品与卖点左右分布的版式</div></button>
+    <button class="layout-cat" data-layoutcat="topbottom"><div class="t">上下分栏</div><div class="d">标题/窗格上下分布的版式</div></button>
+    <button class="layout-cat" data-layoutcat="custom"><div class="t">自定义</div><div class="d">上传你的版式参考图提取版式</div></button>
+  </div>
   <div class="row"><button class="btn small" id="btnMyLayout">上传我的版式参考图</button>
   <input type="file" id="myLayoutInput" accept="image/*" hidden>
   <span style="font-size:12px;color:var(--muted)">本地提取主色、标题区位置与窗格数量，保存为可复用版式</span></div>
-  <div class="style-grid" id="layoutGrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:62vh;overflow:auto;padding-right:4px"></div>
+  <div class="style-grid" id="layoutGrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:52vh;overflow:auto;padding-right:4px"></div>
+  <div class="modal-foot">
+    <button class="btn" id="btnLayoutCancel">取消</button>
+    <button class="btn primary" id="btnLayoutConfirm">确认选择</button>
+  </div>
 </div></div>
 
 <div class="modal-back" id="libraryModal"><div class="modal wide" role="dialog" aria-label="历史图片">
@@ -540,37 +756,39 @@ textarea.output{width:100%;min-height:220px;border:1px solid var(--line-strong);
 /*DATA_START*/
 const PLATFORMS=[
  {id:"taobao",name:"淘宝天猫1688",ratio:"1:1",bg:"主图纯白或浅色背景",occupy:"商品占比 70%–90%",text:"主图少字或无字，详情图可加卖点字；禁止水印、边框、促销贴纸堆叠",tone:"中文卖点直给，利益点前置",textDensity:.8,whiteMain:true},
- {id:"pdd",name:"拼多多",ratio:"1:1",bg:"白底或高对比浅底",occupy:"商品占比 80% 以上",text:"允许价格/利益点大字，禁止虚假夸大与第三方水印",tone:"性价比、到手价、量大实惠",textDensity:1.15,whiteMain:true},
- {id:"jd",name:"京东",ratio:"1:1",bg:"纯白背景（自营规范）",occupy:"商品占比约 80%",text:"主图无文字无水印，副图可加规范卖点",tone:"品质、参数、正品保障",textDensity:.55,whiteMain:true},
- {id:"douyin",name:"抖音电商",ratio:"3:4",bg:"生活化场景底",occupy:"商品占比 60%–80%",text:"大字标题抓眼球，3 秒看懂卖点；避免违禁功效词",tone:"口语化、场景代入、痛点开场",textDensity:1.1,whiteMain:false},
- {id:"kuaishou",name:"快手",ratio:"3:4",bg:"真实生活场景",occupy:"商品占比 60%–80%",text:"大字直白，信任感优先",tone:"实在、老铁口吻、真实体验",textDensity:1.05,whiteMain:false},
- {id:"xhs",name:"小红书",ratio:"3:4",bg:"氛围感场景底",occupy:"商品占比 50%–70%",text:"标题像笔记封面，少硬广感；禁止夸大功效",tone:"种草、体验分享、审美先行",textDensity:.7,whiteMain:false},
  {id:"amazon",name:"亚马逊",ratio:"1:1",bg:"主图纯白 RGB 255,255,255",occupy:"商品占比 85% 以上",text:"主图禁止文字、Logo、水印、道具；副图信息图可加英文卖点",tone:"英文参数化卖点，功能与尺寸明确",textDensity:.5,whiteMain:true},
- {id:"temu",name:"Temu",ratio:"1:1",bg:"白底或干净浅底",occupy:"商品占比 85% 以上",text:"少字，突出品类与数量规格",tone:"简洁英文，规格数量前置",textDensity:.6,whiteMain:true},
  {id:"tiktok",name:"TikTok Shop",ratio:"3:4",bg:"场景化竖版底",occupy:"商品占比 60%–80%",text:"英文短句大字，痛点+解决方案",tone:"短视频同款钩子文案",textDensity:1.05,whiteMain:false},
  {id:"shopee",name:"Shopee",ratio:"1:1",bg:"白底或促销浅底",occupy:"商品占比 80% 以上",text:"可加促销角标，避免堆叠",tone:"本地语言利益点，包邮/折扣敏感",textDensity:.9,whiteMain:true},
- {id:"lazada",name:"Lazada",ratio:"1:1",bg:"白底优先",occupy:"商品占比 80% 以上",text:"少字，品牌与规格清晰",tone:"品质与正品感",textDensity:.7,whiteMain:true},
- {id:"ebay",name:"eBay",ratio:"1:1",bg:"白底或中性底",occupy:"商品占比 80% 以上",text:"禁止水印与边框文字",tone:"成色、规格、兼容性明确",textDensity:.45,whiteMain:true},
- {id:"walmart",name:"Walmart",ratio:"1:1",bg:"纯白背景",occupy:"商品占比 85% 以上",text:"主图无文字，副图可加英文信息图",tone:"家庭实用、性价比",textDensity:.5,whiteMain:true},
- {id:"shopify",name:"独立站",ratio:"4:5",bg:"品牌氛围场景底",occupy:"商品占比 55%–75%",text:"品牌字体与留白，系列感统一",tone:"品牌故事与生活方式",textDensity:.65,whiteMain:false},
- {id:"ozon",name:"OZON",ratio:"3:4",bg:"白底或浅色底",occupy:"商品占比 80% 以上",text:"俄语卖点短句，禁止水印",tone:"俄语参数化，规格明确",textDensity:.8,whiteMain:true},
- {id:"alibaba",name:"阿里国际站",ratio:"1:1",bg:"白底或工厂场景",occupy:"商品占比 75% 以上",text:"英文卖点加定制/起订量信息",tone:"B2B 定制、产能、认证",textDensity:.85,whiteMain:true},
  {id:"aliexpress",name:"速卖通",ratio:"1:1",bg:"白底优先",occupy:"商品占比 85% 以上",text:"少字，英文短句",tone:"跨境零售，性价比",textDensity:.6,whiteMain:true},
+ {id:"shopify",name:"独立站",ratio:"4:5",bg:"品牌氛围场景底",occupy:"商品占比 55%–75%",text:"品牌字体与留白，系列感统一",tone:"品牌故事与生活方式",textDensity:.65,whiteMain:false},
+ {id:"jd",name:"京东",ratio:"1:1",bg:"纯白背景（自营规范）",occupy:"商品占比约 80%",text:"主图无文字无水印，副图可加规范卖点",tone:"品质、参数、正品保障",textDensity:.55,whiteMain:true},
+ {id:"pdd",name:"拼多多",ratio:"1:1",bg:"白底或高对比浅底",occupy:"商品占比 80% 以上",text:"允许价格/利益点大字，禁止虚假夸大与第三方水印",tone:"性价比、到手价、量大实惠",textDensity:1.15,whiteMain:true},
+ {id:"douyin",name:"抖音电商",ratio:"3:4",bg:"生活化场景底",occupy:"商品占比 60%–80%",text:"大字标题抓眼球，3 秒看懂卖点；避免违禁功效词",tone:"口语化、场景代入、痛点开场",textDensity:1.1,whiteMain:false},
+ {id:"temu",name:"Temu",ratio:"1:1",bg:"白底或干净浅底",occupy:"商品占比 85% 以上",text:"少字，突出品类与数量规格",tone:"简洁英文，规格数量前置",textDensity:.6,whiteMain:true},
+ {id:"ozon",name:"Ozon",ratio:"3:4",bg:"白底或浅色底",occupy:"商品占比 80% 以上",text:"俄语卖点短句，禁止水印",tone:"俄语参数化，规格明确",textDensity:.8,whiteMain:true},
  {id:"shein",name:"SHEIN",ratio:"3:4",bg:"时尚场景底",occupy:"商品占比 60%–80%",text:"少字，时尚氛围优先",tone:"年轻时尚，穿搭感",textDensity:.55,whiteMain:false},
  {id:"mercadolibre",name:"美客多",ratio:"1:1",bg:"白底或浅底",occupy:"商品占比 85% 以上",text:"西语/葡语短句",tone:"拉美市场，包邮敏感",textDensity:.7,whiteMain:true},
  {id:"coupang",name:"Coupang",ratio:"1:1",bg:"纯白背景",occupy:"商品占比 85% 以上",text:"主图无文字，副图韩文卖点",tone:"韩文信息图，配送时效",textDensity:.55,whiteMain:true},
+ {id:"lazada",name:"Lazada",ratio:"1:1",bg:"白底优先",occupy:"商品占比 80% 以上",text:"少字，品牌与规格清晰",tone:"品质与正品感",textDensity:.7,whiteMain:true},
+ {id:"ebay",name:"eBay",ratio:"1:1",bg:"白底或中性底",occupy:"商品占比 80% 以上",text:"禁止水印与边框文字",tone:"成色、规格、兼容性明确",textDensity:.45,whiteMain:true},
+ {id:"alibaba",name:"阿里国际站",ratio:"1:1",bg:"白底或工厂场景",occupy:"商品占比 75% 以上",text:"英文卖点加定制/起订量信息",tone:"B2B 定制、产能、认证",textDensity:.85,whiteMain:true},
+ {id:"jdglobal",name:"京东全球售",ratio:"1:1",bg:"纯白背景",occupy:"商品占比约 80%",text:"主图无文字无水印，副图可加规范卖点",tone:"跨境品质、参数、正品保障",textDensity:.55,whiteMain:true},
+ {id:"walmart",name:"沃尔玛",ratio:"1:1",bg:"纯白背景",occupy:"商品占比 85% 以上",text:"主图无文字，副图可加英文信息图",tone:"家庭实用、性价比",textDensity:.5,whiteMain:true},
+ {id:"shopify-store",name:"Shopify",ratio:"4:5",bg:"品牌氛围场景底",occupy:"商品占比 55%–75%",text:"品牌字体与留白，系列感统一",tone:"品牌故事与生活方式",textDensity:.65,whiteMain:false},
+ {id:"etsy",name:"Etsy",ratio:"4:3",bg:"手作氛围场景底",occupy:"商品占比 55%–75%",text:"少字，手作感与材质故事优先",tone:"手工、原创、礼品感",textDensity:.5,whiteMain:false},
  {id:"wayfair",name:"Wayfair",ratio:"1:1",bg:"家居场景底",occupy:"商品占比 65%–85%",text:"少字，尺寸信息清晰",tone:"家居生活方式",textDensity:.55,whiteMain:false},
- {id:"custom",name:"自定义",ratio:"1:1",bg:"按自定义平台规范",occupy:"商品占比 70%–90%",text:"遵循所填平台规则",tone:"按目标平台语气",textDensity:.8,whiteMain:true}
+ {id:"custom",name:"其他",ratio:"1:1",bg:"按自定义平台规范",occupy:"商品占比 70%–90%",text:"遵循所填平台规则",tone:"按目标平台语气",textDensity:.8,whiteMain:true}
 ];
-const COUNTRIES=["美国","欧洲","中国","俄罗斯","东南亚","西班牙","德国","日本","韩国","巴西","墨西哥","英国","法国","泰国","越南","马来西亚","印度尼西亚","菲律宾","新加坡","澳大利亚","加拿大","阿联酋","自定义"];
+const COUNTRIES=["美国","英国","加拿大","澳大利亚","法国","德国","意大利","西班牙","荷兰","瑞典","中国","日本","韩国","新加坡","马来西亚","泰国","越南","菲律宾","印度尼西亚","印度","阿联酋","沙特阿拉伯","墨西哥","巴西","阿根廷","智利","哥伦比亚","波兰","俄罗斯","土耳其","其他"];
 const LANGUAGES=[
- {id:"en",name:"英文"},{id:"zh",name:"中文"},{id:"ru",name:"俄语"},{id:"es",name:"西语"},
- {id:"de",name:"德语"},{id:"ja",name:"日语"},{id:"ko",name:"韩语"},{id:"pt",name:"葡萄牙语"},
- {id:"id",name:"印尼语"},{id:"th",name:"泰语"},{id:"none",name:"无文字"},{id:"custom",name:"自定义"},
- {id:"zh-tw",name:"繁体中文"},{id:"vi",name:"越南语"},{id:"ms",name:"马来语"},
- {id:"fr",name:"法语"},{id:"ar",name:"阿拉伯语"}
+ {id:"zh",name:"中文"},{id:"en",name:"英文"},{id:"zh-tw",name:"繁体中文"},{id:"ja",name:"日文"},
+ {id:"ko",name:"韩文"},{id:"de",name:"德文"},{id:"fr",name:"法文"},{id:"it",name:"意大利文"},
+ {id:"es",name:"西班牙文"},{id:"pt",name:"葡萄牙文"},{id:"ru",name:"俄文"},{id:"ar",name:"阿拉伯文"},
+ {id:"th",name:"泰文"},{id:"vi",name:"越南文"},{id:"id",name:"印度尼西亚文"},{id:"ms",name:"马来文"},
+ {id:"tr",name:"土耳其文"},{id:"pl",name:"波兰文"},{id:"nl",name:"荷兰文"},{id:"sv",name:"瑞典文"},
+ {id:"custom",name:"其他"},{id:"none",name:"无文字"}
 ];
-const RATIOS=[{id:"1:1",w:1,h:1},{id:"3:4",w:3,h:4},{id:"9:16",w:9,h:16},{id:"16:9",w:16,h:9},{id:"4:3",w:4,h:3},{id:"2:3",w:2,h:3},{id:"3:2",w:3,h:2}];
+const RATIOS=[{id:"1:1",w:1,h:1},{id:"3:4",w:3,h:4},{id:"4:3",w:4,h:3},{id:"9:16",w:9,h:16},{id:"16:9",w:16,h:9},{id:"2:3",w:2,h:3},{id:"3:2",w:3,h:2}];
 const CATEGORIES=[
  {id:"fashion",name:"服饰鞋包",scene:"studio",scenes:["城市街头","咖啡馆外摆","衣帽间镜前","通勤地铁口","周末市集"],selling:["显瘦剪裁","垂感面料","百搭不挑人","透气不闷汗","做工走线整齐"],detail:["面料纹理特写","走线针脚","拉链五金","内衬做工"],banned:["最显瘦","百分百不褪色","明星同款保证"]},
  {id:"beauty",name:"美妆护肤",scene:"bath",scenes:["浴室洗漱台","梳妆台晨光","旅行化妆包"," spa 护理角".trim(),"办公桌补妆"],selling:["温和不刺激","清爽好吸收","持妆不斑驳","细腻肤感","淡淡清香"],detail:["质地延展","泵头出液","成分表","瓶身工艺"],banned:["祛斑美白保证","药到病除","医美级效果","三天见效"]},
@@ -639,6 +857,11 @@ const I18N={
  pt:{buy:"Comprar agora",feat:"Principais recursos",spec:"Especificações",faq:"Perguntas frequentes",ship:"Envio rápido",ret:"Devolução fácil",qa:"Qualidade verificada",svc:"Suporte confiável",titleHint:"Título"},
  ru:{buy:"Купить",feat:"Ключевые преимущества",spec:"Характеристики",faq:"Вопросы",ship:"Быстрая доставка",ret:"Лёгкий возврат",qa:"Проверено качество",svc:"Надёжная поддержка",titleHint:"Название"},
  none:{buy:"",feat:"",spec:"",faq:"",ship:"",ret:"",qa:"",svc:"",titleHint:""},
+ it:{buy:"Acquista ora",feat:"Caratteristiche",spec:"Specifiche",faq:"FAQ",ship:"Spedizione rapida",ret:"Resi facili",qa:"Qualità verificata",svc:"Assistenza affidabile",titleHint:"Titolo"},
+ tr:{buy:"Hemen Al",feat:"Öne Çıkanlar",spec:"Özellikler",faq:"SSS",ship:"Hızlı Kargo",ret:"Kolay İade",qa:"Kalite Kontrolü",svc:"Güvenilir Destek",titleHint:"Başlık"},
+ pl:{buy:"Kup teraz",feat:"Kluczowe cechy",spec:"Specyfikacja",faq:"FAQ",ship:"Szybka wysyłka",ret:"Łatwy zwrot",qa:"Sprawdzona jakość",svc:"Niezawodny serwis",titleHint:"Tytuł"},
+ nl:{buy:"Nu kopen",feat:"Belangrijkste kenmerken",spec:"Specificaties",faq:"FAQ",ship:"Snelle levering",ret:"Eenvoudig retourneren",qa:"Kwaliteit gecontroleerd",svc:"Betrouwbare service",titleHint:"Titel"},
+ sv:{buy:"Köp nu",feat:"Nyckelfunktioner",spec:"Specifikationer",faq:"Vanliga frågor",ship:"Snabb leverans",ret:"Enkel retur",qa:"Kvalitetskontrollerad",svc:"Pålitlig support",titleHint:"Titel"},
  ar:{buy:"اشترِ الآن",feat:"المزايا الرئيسية",spec:"المواصفات",faq:"الأسئلة الشائعة",ship:"شحن سريع",ret:"إرجاع سهل",qa:"جودة مضمونة",svc:"خدمة موثوقة",titleHint:"العنوان"}
 };
 /*DATA_END*/
@@ -700,6 +923,7 @@ const state={
   analysis:null, editIdx:-1, scheduleTimer:null
 };
 let RENDER_FLAGS={hideProduct:false,hideText:false,transparentBg:false};
+function setBrief(txt){$("pBrief").value=txt;$("pMain").value=txt}
 function toast(msg,ms){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms||2600)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmtSize(b){if(!b)return"—";if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(0)+" KB";return (b/1048576).toFixed(1)+" MB"}
@@ -714,16 +938,16 @@ function currentStyle(id){return allStyles().find(s=>s.id===(id||state.styleId))
 function fields(){return{
   name:$("pName").value.trim(),category:$("pCategory").value,brand:$("pBrand").value.trim(),
   audience:$("pAudience").value.trim(),selling:$("pSelling").value.trim(),scene:$("pScene").value.trim(),
-  params:$("pParams").value.trim(),keep:$("pKeep").value.trim(),ban:$("pBan").value.trim(),brief:$("pBrief").value.trim(),
+  params:$("pParams").value.trim(),keep:$("pKeep").value.trim(),ban:$("pBan").value.trim(),brief:($("pMain").value.trim()||$("pBrief").value.trim()),
   platform:$("platform").value,
-  country:$("country").value==="自定义"&&$("customCountry").value.trim()?$("customCountry").value.trim():$("country").value,
+  country:$("country").value==="其他"&&$("customCountry").value.trim()?$("customCountry").value.trim():$("country").value,
   language:$("language").value,customPlatform:$("customPlatform").value.trim(),customLanguage:$("customLanguage").value.trim(),ratio:$("ratio").value,
   longEdge:$("longEdge").value,format:$("format").value,quality:$("quality").value,styleId:state.styleId
 }}
 function applyFields(f){if(!f)return;
   const set=(id,v)=>{if(v!=null&&$(id))$(id).value=v};
   set("pName",f.name);set("pCategory",f.category);set("pBrand",f.brand);set("pAudience",f.audience);
-  set("pSelling",f.selling);set("pScene",f.scene);set("pParams",f.params);set("pKeep",f.keep);set("pBan",f.ban);set("pBrief",f.brief);
+  set("pSelling",f.selling);set("pScene",f.scene);set("pParams",f.params);set("pKeep",f.keep);set("pBan",f.ban);set("pBrief",f.brief);set("pMain",f.brief);
   set("platform",f.platform);set("country",f.country);set("language",f.language);set("ratio",f.ratio);
   set("longEdge",f.longEdge);set("format",f.format);set("quality",f.quality);
   if(f.styleId){state.styleId=f.styleId;renderStyles()}
@@ -732,9 +956,7 @@ function applyFields(f){if(!f)return;
 
 /* ---------- 初始化下拉与词库 ---------- */
 function initSelects(){
-  const platformOrder=["amazon","taobao","temu","tiktok","pdd","douyin","ozon","shopify","shopee","alibaba","aliexpress","shein","jd","mercadolibre","coupang","wayfair","custom","kuaishou","xhs","lazada","ebay","walmart"];
-  $("platform").innerHTML=platformOrder.map(id=>PLATFORMS.find(p=>p.id===id)).filter(Boolean)
-    .map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+  $("platform").innerHTML=PLATFORMS.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
   $("country").innerHTML=COUNTRIES.map(c=>`<option>${c}</option>`).join("");
   $("language").innerHTML=LANGUAGES.map(l=>`<option value="${l.id}">${l.name}</option>`).join("");
   $("ratio").innerHTML=RATIOS.map(r=>`<option value="${r.id}">${r.id}</option>`).join("");
@@ -779,7 +1001,8 @@ function renderStyles(){
 
 /* ---------- 上传与抠图 ---------- */
 async function addImageDataUrl(dataUrl,name,size){
-  if(state.images.length>=6){toast("最多上传 6 张，已达上限");return false}
+  const maxN=state.maxImages||6;
+  if(state.images.length>=maxN){toast(`最多上传 ${maxN} 张，已达上限`);return false}
   let img;try{img=await loadImg(dataUrl)}catch(e){toast("图片读取失败："+name);return false}
   const item={id:Date.now()+Math.random(),name:name||"商品图",dataUrl,img,w:img.naturalWidth,h:img.naturalHeight,
     size:size||Math.round(dataUrl.length*0.75),cutUrl:null,cutImg:null,cutOk:false,cutNote:""};
@@ -790,7 +1013,7 @@ async function addImageDataUrl(dataUrl,name,size){
 async function addFiles(fileList){
   const files=[...fileList].filter(f=>f.type.startsWith("image/"));
   if(!files.length){toast("没有可用的图片文件");return}
-  for(const f of files.slice(0,6-state.images.length)){
+  for(const f of files.slice(0,(state.maxImages||6)-state.images.length)){
     const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
     await addImageDataUrl(url,f.name,f.size);
   }
@@ -818,6 +1041,7 @@ function renderThumbs(){
     el.ondrop=e=>{e.preventDefault();const from=+e.dataTransfer.getData("text/plain");
       if(from===i)return;const[it]=state.images.splice(from,1);state.images.splice(i,0,it);renderThumbs();toast("顺序已调整，第一张为主图")};
   });
+  updateGenerateBtn();
 }
 function updateCutStatus(){
   const el=$("cutStatus");if(!state.images.length){el.textContent="";return}
@@ -944,7 +1168,7 @@ async function loadSample(){
     scene:"办公桌、通勤车内、户外露营",params:"容量：500ml\n材质：316不锈钢内胆\n尺寸：高22cm 直径6.5cm\n重量：约320g",
     keep:"瓶身品牌标签与原有配色",ban:"不要夸大保温时长，不要出现竞品"});
   renderLexTabs("类目词");buildPlan();
-  toast("示例商品已载入，点「开始生成套图」即可出图");
+  toast("示例商品已载入，点底部生成按钮即可出图");
 }
 
 /* ---------- 爆款风格分析 ---------- */
@@ -1050,18 +1274,26 @@ function currentCounts(){
   return Object.assign({white:mainCounts.white,selling:mainCounts.selling,scene:mainCounts.scene},other);
 }
 function renderCounters(){
-  const main=[["white","白底图"],["selling","卖点图"],["scene","场景图"],["other","其他（AI智能匹配）"]];
+  const main=[["white","白底图"],["selling","卖点图"],["scene","场景图"],["other","其他"]];
   $("counters").innerHTML=main.map(([id,name])=>`
-   <div class="counter"><span>${name}</span><span class="ctl">
-     <button data-main="${id}|-1" aria-label="减少${name}">−</button>
-     <output>${mainCounts[id]||0}</output>
-     <button data-main="${id}|1" aria-label="增加${name}">+</button></span></div>`).join("");
+   <div class="struct-card">
+     <div class="struct-row"><span class="t">${name}${id==="other"?'<span class="gray">AI智能匹配</span>':""}</span>
+     <span class="stepper">
+       <button data-main="${id}|-1" aria-label="减少${name}">−</button>
+       <output>${mainCounts[id]||0}</output>
+       <button data-main="${id}|1" aria-label="增加${name}">+</button></span></div>
+     ${id==="selling"?`<button class="struct-sub" id="btnLayoutPicker"><span>选择卖点图版式参考</span><span class="chev">&gt;</span></button>
+     <div class="selected-layouts" id="selectedLayouts"></div>`:""}
+   </div>`).join("");
   $("counters").querySelectorAll("[data-main]").forEach(b=>b.onclick=()=>{
     const[id,d]=b.dataset.main.split("|");
     mainCounts[id]=clamp((mainCounts[id]||0)+Number(d),0,12);
     if(id==="other")otherCounts=null;
-    renderCounters();updateGenerateBtn();saveConfig();
+    state.planEdited=false;
+    renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();saveConfig();
   });
+  const lp=$("btnLayoutPicker");
+  if(lp)lp.onclick=()=>{renderLayoutPicker();openModal("layoutModal")};
   const other=otherCounts||aiOtherAllocation(mainCounts.other);
   $("otherCounters").innerHTML=OTHER_TYPES.map(id=>{
     const m=MODULES.find(x=>x.id===id);
@@ -1074,17 +1306,19 @@ function renderCounters(){
     if(!otherCounts)otherCounts=aiOtherAllocation(mainCounts.other);
     otherCounts[id]=clamp((otherCounts[id]||0)+Number(d),0,8);
     mainCounts.other=OTHER_TYPES.reduce((a,t)=>a+(otherCounts[t]||0),0);
-    renderCounters();updateGenerateBtn();saveConfig();
+    state.planEdited=false;
+    renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();saveConfig();
   });
   const aiBtn=$("btnOtherAi");
-  if(aiBtn)aiBtn.onclick=()=>{otherCounts=null;renderCounters();updateGenerateBtn();saveConfig();toast("已恢复 AI 智能分配")};
+  if(aiBtn)aiBtn.onclick=()=>{otherCounts=null;state.planEdited=false;renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();saveConfig();toast("已恢复 AI 智能分配")};
   updateStructTotal();
 }
 function countsTotal(c){return Object.values(c).reduce((a,b)=>a+b,0)}
 function updateStructTotal(){
   const c=currentCounts();const t=countsTotal(c);
-  $("structTotal").textContent=`当前共 ${t} 张`+(t<7?"（下限 7 张）":t>20?"（上限 20 张）":"");
-  $("structTotal").style.color=(t<7||t>20)?"var(--err)":"var(--ink-2)";
+  const minN=minPlanCount();
+  $("structTotal").textContent=`当前共 ${t} 张`+(t<minN?`（下限 ${minN} 张）`:t>20?"（上限 20 张）":"");
+  $("structTotal").style.color=(t<minN||t>20)?"var(--err)":"var(--ink-2)";
   return c;
 }
 function sellingPoints(){const f=fields();let pts=splitList(f.selling);
@@ -1123,11 +1357,12 @@ f.keep?`必须保留：${f.keep}。`:"",f.ban?`禁忌：${f.ban}。`:"",
 `English: ${mod.en}. Style: ${style.prompt}. Keep the product identical to the reference image.`
 ].filter(Boolean).join("\n");
 }
-function buildPlan(){
+function minPlanCount(){return ["fashion","social","restore"].includes(state.mode)?1:7}
+function buildPlan(silent){
 const f=fields(),cat=currentCategory(),platform=currentPlatform(),style=currentStyle(),pts=sellingPoints();
 const counts=updateStructTotal();
-if(countsTotal(counts)<7||countsTotal(counts)>20){
-toast(`套图总数须在 7–20 张之间，当前 ${countsTotal(counts)} 张`);return state.plan}
+if(countsTotal(counts)<minPlanCount()||countsTotal(counts)>20){
+if(!silent)toast(`套图总数须在 ${minPlanCount()}–20 张之间，当前 ${countsTotal(counts)} 张`);return state.plan}
 const order=["white","selling","scene","model","detail","size","compare","packaging","angles","sku","trust"];
 const plan=[];
 for(const type of order){
@@ -1141,7 +1376,7 @@ prompt:buildPrompt(type,f,style,cat,platform)+(layout?("\n卖点图版式参考�
 }
 }
 state.plan=plan;renderPlan();
-toast(`套图计划已生成：共 ${plan.length} 张，每张标题与提示词可编辑`);
+if(!silent)toast(`套图计划已生成：共 ${plan.length} 张，每张标题与提示词可编辑`);
 return plan;
 }
 function renderPlan(){
@@ -1152,9 +1387,9 @@ return `<div class="plan-item">
 <input data-plan="${i}|title" value="${esc(p.title)}" placeholder="本张大标题">
 <input data-plan="${i}|sub" value="${esc(p.sub)}" placeholder="副标题">
 <textarea data-plan="${i}|prompt" rows="3" aria-label="本张提示词">${esc(p.prompt)}</textarea>
-</div>`}).join("")||'<p class="hint">点击「生成套图计划」查看每张图的标题与提示词。</p>';
+</div>`}).join("")||'<p class="hint">计划会自动生成，每张图的标题与提示词可编辑。</p>';
 $("planList").querySelectorAll("[data-plan]").forEach(el=>{
-el.oninput=()=>{const[i,k]=el.dataset.plan.split("|");state.plan[+i][k]=el.value};
+el.oninput=()=>{const[i,k]=el.dataset.plan.split("|");state.plan[+i][k]=el.value;state.planEdited=true};
 });
 }
 
@@ -1187,18 +1422,18 @@ const txt=await llmChat([
 {role:"system",content:"你是资深电商视觉策划。根据商品信息输出：1)卖点段落与整套图生成要求（定位、画面、卖点表达、禁忌）2)3个上架标题候选。不要编造未提供的功效与参数，不使用夸大禁用词。"},
 {role:"user",content:`平台：${currentPlatform().name}；类目：${cat.name}；产品：${f.name}；品牌：${f.brand}；卖点：${f.selling}；人群：${f.audience}；场景：${f.scene}；参数：${f.params}；必须保留：${f.keep}；禁忌：${f.ban}；风格：${currentStyle().name}`}
 ]);
-$("pBrief").value=txt;toast("LLM 帮写完成，已填入生成要求");
+setBrief(txt);toast("LLM 帮写完成，已填入生成要求");
 }else{
 const r=localAiWrite(f);
-$("pBrief").value=r.brief+"\n\n"+r.titles.map((t,i)=>`${i+1}. ${t}`).join("\n");
+setBrief(r.brief+"\n\n"+r.titles.map((t,i)=>`${i+1}. ${t}`).join("\n"));
 toast("本地规则帮写完成（未配置 LLM，未冒充 AI）");
 }
 buildPlan();
 }catch(e){
 const r=localAiWrite(f);
-$("pBrief").value=r.brief+"\n\n"+r.titles.map((t,i)=>`${i+1}. ${t}`).join("\n");
+setBrief(r.brief+"\n\n"+r.titles.map((t,i)=>`${i+1}. ${t}`).join("\n"));
 toast("LLM 调用失败（"+e.message+"），已用本地规则生成");
-}finally{btn.disabled=false;btn.textContent="AI 帮写卖点"}
+}finally{btn.disabled=false;btn.textContent="AI 帮写"}
 }
 
 /* ---------- 本地合成引擎 ---------- */
@@ -1778,13 +2013,14 @@ async function generateSet(f,plan,engine,onProgress){
 async function runGenerate(){
   if(state.generating)return;
   if(!state.images.length){toast("先上传商品图，或载入示例商品");$("dropzone").focus();return}
+  if(!state.planEdited)buildPlan(true);
   if(!state.plan.length)buildPlan();
   if(!state.plan.length)return;
-  const engine=document.querySelector('input[name=engine]:checked').value;
+  const engine=resolveEngine();
   if(engine==="ai"){const a=getApiSettings();
     if(!a.imgBase||!a.imgKey){toast("AI 模式需先在 API 设置中填写图片 Base URL 与 Key，已为你打开设置");openModal("apiModal");return}}
   state.generating=true;state.cancelFlag=false;
-  $("btnGenerate").disabled=true;$("btnCancelGen").disabled=false;
+  updateGenerateBtn();$("btnCancelGen").disabled=false;
   const f=fields();
   try{
     const results=await generateSet(f,state.plan,engine,setGenProgress);
@@ -1794,14 +2030,15 @@ async function runGenerate(){
       ?`已取消，保留已生成的 ${results.length} 张`
       :`生成完成：共 ${results.length} 张`+(fb?`，其中 ${fb} 张 AI 失败回退本地引擎`:"");
     toast(`套图生成完成，共 ${results.length} 张`);
-    document.querySelector(".results-wrap").scrollIntoView({behavior:"smooth",block:"start"});
   }finally{
-    state.generating=false;$("btnGenerate").disabled=false;$("btnCancelGen").disabled=true;
+    state.generating=false;updateGenerateBtn();$("btnCancelGen").disabled=true;
+    setTimeout(()=>{$("genProgressWrap").hidden=true},900);
   }
 }
 function renderResults(){
   const has=state.results.length>0;
   $("resultsEmpty").hidden=has;
+  $("resultsToolbar").hidden=!has;
   $("resultCount").textContent=has?`共 ${state.results.length} 张套图`:"还没有生成结果";
   $("results").innerHTML=state.results.map((r,i)=>{
     const mod=MODULES.find(m=>m.id===r.type);
@@ -1844,7 +2081,7 @@ function downloadResult(i){
 }
 async function regenOne(i,useAi){
   const r=state.results[i];if(!r)return;
-  const engine=useAi?"ai":document.querySelector('input[name=engine]:checked').value;
+  const engine=useAi?"ai":resolveEngine();
   toast(`正在重生成第 ${i+1} 张…`);
   const planItem={type:r.type,title:r.title,sub:r.sub,tags:r.tags,prompt:r.prompt};
   if(engine==="ai"){
@@ -2109,7 +2346,7 @@ if(!state.batch.length){toast("批量队列为空");return}
 if(state.generating){toast("已有生成任务在进行");return}
 state.generating=true;state.batchCancel=false;state.cancelFlag=false;
 $("btnRunBatch").disabled=true;$("btnCancelBatch").disabled=false;
-const engine=document.querySelector('input[name=engine]:checked').value;
+const engine=resolveEngine();
 const savedImages=state.images,savedPlan=state.plan;
 const indexes=onlyIdx!=null?[onlyIdx]:state.batch.map((_,i)=>i);
 try{
@@ -2181,10 +2418,11 @@ function allLayouts(){return LAYOUTS.concat(myLayouts())}
 function findLayout(id){return allLayouts().find(l=>l.id===id)}
 function renderSelectedLayouts(){
   const sel=state.selectedLayouts||[];
-  $("selectedLayouts").innerHTML=sel.length
-    ?"已选版式（按顺序每种生成 1 张，剩余卖点图由 AI 智能补齐）："+sel.map((id,i)=>{
-      const l=findLayout(id);return `${i+1}.${l?esc(l.name):id}`}).join("　")
-    :"未选版式：卖点图将全部由智能版式生成。点「选择卖点图版式参考」从 70 个版式中挑选。";
+  const el=$("selectedLayouts");if(!el)return;
+  el.innerHTML=sel.length
+    ?"已选版式："+sel.map((id,i)=>{
+      const l=findLayout(id);return `${i+1}.${l?esc(l.name):id}`}).join("　")+"（剩余智能补齐）"
+    :"未选版式：卖点图由智能版式生成";
   updateGenerateBtn();
 }
 function drawLayoutThumb(cv,L,style){
@@ -2226,7 +2464,11 @@ function drawLayoutThumb(cv,L,style){
 function renderLayoutPicker(){
   const style=currentStyle(),sel=state.selectedLayouts||[];
   $("layoutGrid").innerHTML="";
-  allLayouts().forEach(L=>{
+  const filt=state.layoutFilter;
+  const list=allLayouts().filter(L=>!filt||L.mine||
+    (filt==="leftright"&&["left","right"].includes(L.productSide))||
+    (filt==="topbottom"&&(L.productSide==="top"||L.windowSide==="bottom"||L.titlePos==="bottom")));
+  list.forEach(L=>{
     const btn=document.createElement("button");
     btn.className="style-card"+(sel.includes(L.id)?" on":"");
     const cv=document.createElement("canvas");cv.width=120;cv.height=120;
@@ -2374,36 +2616,67 @@ function bumpUsage(k,n){const u=usage();u[k]=(u[k]||0)+(n||1);localStorage.setIt
 
 /* ---------- 左导航六模式（同一引擎不同预设） ---------- */
 const MODES={
-  product:{name:"商品套图",desc:"标准电商套图：白底、卖点、场景、细节一整套"},
-  aplus:{name:"A+详情",desc:"详情模块套图，生成后可拼成 A+ 长图导出"},
-  replica:{name:"爆款图复刻",desc:"上传爆款参考图提取配色与版式，再生成同款气质套图"},
-  fashion:{name:"服饰穿戴",desc:"模特/手持与穿搭场景预设；AI 模式生成真人模特，本地为生活方式构图"},
-  restore:{name:"商品图还原",desc:"白底精修与去背景增强，生成后可导出精修白底图"},
-  social:{name:"带货图文",desc:"3:4 种草图文套装，大字标题加场景卖点"}
+  product:{name:"商品套图",desc:"标准电商套图：白底、卖点、场景、细节一整套",
+    hero:"AI商品套图",heroSub:'上传商品图，AI 即刻生成<span class="blue">符合多电商平台规范</span>的高转化率商品套图。',
+    uploadTitle:"商品原图",uploadHint:"同一产品，最多6张。",maxImages:6},
+  aplus:{name:"A+详情",desc:"详情模块套图，生成后可拼成 A+ 长图导出",
+    hero:"AI A+详情图",heroSub:'上传商品图，AI 即刻生成<span class="blue">亚马逊 A+ 详情模块</span>与上架文案。',
+    uploadTitle:"商品原图",uploadHint:"同一产品，最多6张。",maxImages:6},
+  replica:{name:"爆款图复刻",desc:"上传爆款参考图提取配色与版式，再生成同款气质套图",
+    hero:"爆款图复刻",heroSub:'上传商品图与爆款参考图，AI <span class="blue">复刻其构图与风格</span>生成整套图。',
+    uploadTitle:"商品原图",uploadHint:"同一产品，最多6张。",maxImages:6},
+  fashion:{name:"服饰穿戴",desc:"模特/手持与穿搭场景预设；AI 模式生成真人模特，本地为生活方式构图",
+    hero:"AI服饰穿戴",heroSub:'上传服装图，AI 即刻生成<span class="blue">模特穿戴与穿搭场景图</span>。',
+    uploadTitle:"上传服装图",uploadHint:"同一服装，最多6张。支持平铺、挂拍、白底、细节图",maxImages:6},
+  restore:{name:"商品图还原",desc:"白底精修与去背景增强，生成后可导出精修白底图",
+    hero:"商品图还原",heroSub:'上传待修正图片，AI <span class="blue">还原商品真实细节</span>与版型材质。',
+    uploadTitle:"商品原图",uploadHint:"每次可上传 1 张待修正图片。",maxImages:1},
+  social:{name:"带货图文",desc:"3:4 种草图文套装，大字标题加场景卖点",
+    hero:"带货图文",heroSub:'上传商品图，AI 即刻生成<span class="blue">社媒带货图文</span>与帖子文案。',
+    uploadTitle:"商品原图",uploadHint:"同一产品，最多5张。",maxImages:5}
 };
-function setMode(mode){
+function setMode(mode,keep){
   state.mode=mode;
+  const M=MODES[mode];
+  state.maxImages=M.maxImages;
   document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
-  $("modeDesc").textContent=MODES[mode].name+"："+MODES[mode].desc;
+  $("modeName").textContent=M.name;
+  $("modeDesc").textContent=M.name+"："+M.desc;
+  $("heroTitle").textContent=M.hero;
+  $("heroSub").innerHTML=M.heroSub;
+  $("uploadTitle").textContent=M.uploadTitle;
+  $("uploadHint").textContent=M.uploadHint;
+  $("replicaRef").hidden=mode!=="replica";
+  $("restoreScenes").hidden=mode!=="restore";
+  $("socialBlock").hidden=mode!=="social";
+  $("socialCopyCard").hidden=mode!=="social";
+  $("socialTemplates").hidden=mode!=="social";
   const btn=$("btnModeAction");
   if(mode==="aplus"){btn.hidden=false;btn.textContent="拼 A+ 详情长图并下载"}
   else if(mode==="restore"){btn.hidden=false;btn.textContent="导出精修白底图"}
   else btn.hidden=true;
-  if(mode==="aplus"){mainCounts={white:0,selling:3,scene:2,other:4};
-    otherCounts={model:0,detail:2,size:1,compare:1,packaging:0,angles:0,sku:0,trust:0};$("ratio").value="3:4"}
-  if(mode==="replica"){toast("爆款图复刻：先上传爆款参考图提取风格与版式");
-    $("refInput").click()}
-  if(mode==="fashion"){$("pCategory").value="fashion";renderLexTabs("类目词");
-    mainCounts={white:1,selling:2,scene:2,other:2};
-    otherCounts={model:2,detail:0,size:0,compare:0,packaging:0,angles:0,sku:0,trust:0};$("ratio").value="3:4"}
-  if(mode==="restore"){mainCounts={white:1,selling:0,scene:0,other:6};
-    otherCounts={model:0,detail:2,size:1,compare:1,packaging:0,angles:2,sku:0,trust:0};$("ratio").value="1:1"}
-  if(mode==="social"){$("ratio").value="3:4";mainCounts={white:0,selling:3,scene:3,other:1};
-    otherCounts={model:1,detail:0,size:0,compare:0,packaging:0,angles:0,sku:0,trust:0}}
-  if(mode==="product"){mainCounts={white:0,selling:3,scene:2,other:2};
-    otherCounts=null;$("ratio").value="1:1"}
-  document.querySelector('input[name=structMode][value=custom]').checked=true;
-  renderCounters();buildPlan();saveConfig();
+  if(!keep){
+    if(mode==="product"){mainCounts={white:0,selling:3,scene:2,other:2};otherCounts=null;
+      $("platform").value="taobao";$("country").value="中国";$("language").value="zh";$("ratio").value="1:1"}
+    if(mode==="aplus"){mainCounts={white:0,selling:3,scene:2,other:2};
+      otherCounts={model:0,detail:1,size:1,compare:0,packaging:0,angles:0,sku:0,trust:0};
+      $("platform").value="amazon";$("country").value="美国";$("language").value="en";$("ratio").value="3:4"}
+    if(mode==="replica"){mainCounts={white:0,selling:3,scene:2,other:2};otherCounts=null;
+      toast("爆款图复刻：上传爆款参考图或选择模板，复刻其构图与风格")}
+    if(mode==="fashion"){$("pCategory").value="fashion";renderLexTabs("类目词");
+      mainCounts={white:1,selling:2,scene:2,other:1};
+      otherCounts={model:1,detail:0,size:0,compare:0,packaging:0,angles:0,sku:0,trust:0};$("ratio").value="3:4"}
+    if(mode==="restore"){mainCounts={white:1,selling:0,scene:0,other:0};
+      otherCounts={model:0,detail:0,size:0,compare:0,packaging:0,angles:0,sku:0,trust:0};$("ratio").value="1:1"}
+    if(mode==="social"){$("platform").value="tiktok";$("country").value="美国";$("language").value="en";$("ratio").value="3:4";
+      mainCounts={white:0,selling:3,scene:2,other:1};
+      otherCounts={model:1,detail:0,size:0,compare:0,packaging:0,angles:0,sku:0,trust:0}}
+    document.querySelector('input[name=structMode][value=custom]').checked=true;
+    updatePlatformSpec();toggleCustomInputs();
+  }
+  state.planEdited=false;
+  renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();
+  if(!keep)saveConfig();
 }
 async function modeAction(){
   if(state.mode==="aplus"){
@@ -2458,10 +2731,49 @@ function loadConfig(){
     return true;
   }catch(e){return false}
 }
+function resolveEngine(){
+  const v=(document.querySelector('input[name=engine]:checked')||{}).value||"auto";
+  if(v!=="auto")return v;
+  const a=getApiSettings();
+  return (a.imgBase&&a.imgKey)?"ai":"local";
+}
 function updateGenerateBtn(){
   const total=countsTotal(currentCounts());
+  const mode=state.mode||"product";
   const withCopy=$("copyToggle")&&$("copyToggle").checked;
-  $("btnGenerate").textContent=`开始生成套图（${total}张${withCopy?"，含上架文案":""}）`;
+  const btn=$("btnGenerate");
+  const labels={
+    product:withCopy?`一键生成套图与商品上架文案（${total}张）`:`一键生成套图（${total}张）`,
+    aplus:`一键生成A+详情与商品上架文案（${total}张）`,
+    replica:`一键生成套图（${total}张）`,
+    fashion:`一键生成服饰穿戴图（${total}张）`,
+    restore:state.images.length?`一键还原商品图（${total}张）`:"请上传待修正图片",
+    social:"生成带货图文"
+  };
+  btn.textContent=labels[mode]||labels.product;
+  btn.disabled=!state.images.length||state.generating;
+  const eng=resolveEngine();
+  $("engineHint").textContent=eng==="ai"?"当前引擎：AI 图片 API（失败单张回退本地）":"当前引擎：本地引擎（免费）";
+  const cr=$("countRow");
+  if(cr){cr.hidden=!["aplus","fashion","social"].includes(mode);$("countOut").textContent=total}
+}
+function setTotalCount(n){
+  n=clamp(n,minPlanCount(),20);
+  let total=countsTotal(currentCounts());
+  const adj=(key,d)=>{const nv=clamp(mainCounts[key]+d,0,12);const real=nv-mainCounts[key];mainCounts[key]=nv;if(key==="other")otherCounts=null;return real};
+  let guard=0;
+  while(total<n&&guard++<40)total+=adj("other",1)||adj("selling",1)||adj("scene",1);
+  guard=0;
+  while(total>n&&guard++<40){
+    let r=0;
+    if(mainCounts.other>0)r=adj("other",-1);
+    else if(mainCounts.selling>1)r=adj("selling",-1);
+    else if(mainCounts.scene>0)r=adj("scene",-1);
+    else if(mainCounts.white>0)r=adj("white",-1);
+    if(!r)break;total+=r;
+  }
+  state.planEdited=false;
+  renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();saveConfig();
 }
 
 /* ---------- 弹窗 ---------- */
@@ -2521,14 +2833,16 @@ function bindEvents(){
             {type:"image_url",image_url:{url:downscaleDataUrl(state.images[0].img,768)}}
           ]}
         ]);
-        $("pBrief").value=txt;buildPlan();toast("看图分析帮写完成");
+        setBrief(txt);buildPlan();toast("看图分析帮写完成");
       }catch(e){await aiWrite()}
-      finally{btn.disabled=false;btn.textContent="AI 帮写卖点"}
+      finally{btn.disabled=false;btn.textContent="AI 帮写"}
     }else await aiWrite();
   };
   $("styleToggle").onchange=()=>{
-    $("analyzeRow").hidden=!$("styleToggle").checked;
-    if($("styleToggle").checked)toast("爆款风格分析已开启，点「分析我的商品图」");
+    const on=$("styleToggle").checked;
+    $("styleExpand").hidden=!on;
+    $("analyzeRow").hidden=!on;
+    if(on)toast("爆款风格分析已开启，点「分析我的商品图」或上传爆款参考图");
   };
   $("btnAnalyze").onclick=()=>{
     if(!fields().selling&&!fields().name){toast("先填写商品卖点文案，再做爆款风格分析");$("pSelling").focus();return}
@@ -2536,7 +2850,7 @@ function bindEvents(){
   };
   $("btnRefStyle").onclick=()=>$("refInput").click();
   $("refInput").onchange=e=>{if(e.target.files[0])refStyleFromFile(e.target.files[0]);e.target.value=""};
-  $("btnLayoutPicker").onclick=()=>{renderLayoutPicker();openModal("layoutModal")};
+  /* btnLayoutPicker 在 renderCounters 中绑定（元素随结构卡重建） */
   $("btnMyLayout").onclick=()=>$("myLayoutInput").click();
   $("myLayoutInput").onchange=e=>{if(e.target.files[0])addMyLayout(e.target.files[0]);e.target.value=""};
   $("copyToggle").onchange=updateGenerateBtn;
@@ -2613,8 +2927,8 @@ function bindEvents(){
     localStorage.removeItem(HISTORY_LS);renderHistory();toast("生成记录已清空")};
   $("btnLibrary").onclick=()=>{renderLibrary();openModal("libraryModal")};
   $("btnCollect").onclick=()=>{
-    toast("采集导入：粘贴图片 URL、Ctrl+V 粘贴图片、或拖拽图片到上传区（本工具不假装浏览器插件）",4200);
-    $("urlInput").focus()};
+    const r=$("collectRow");r.hidden=!r.hidden;
+    if(!r.hidden)$("urlInput").focus()};
   $("btnApi").onclick=()=>{loadApiToForm();openModal("apiModal")};
   $("btnApi2").onclick=()=>{loadApiToForm();openModal("apiModal")};
   document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
@@ -2683,7 +2997,7 @@ http.createServer((req,res)=>{
     toast("已下载：运行 python mengma-proxy.py 后，把图片 Base URL 改为 http://127.0.0.1:8799/v1 再测试",6000)};
   $("btnProxyJs").onclick=()=>{downloadText("mengma-proxy.js",PROXY_JS);
     toast("已下载：运行 node mengma-proxy.js 后，把图片 Base URL 改为 http://127.0.0.1:8799/v1 再测试",6000)};
-  $("btnSaveApi").onclick=()=>{saveApiFromForm();toast("API 设置已保存到本机");closeModal("apiModal")};
+  $("btnSaveApi").onclick=()=>{saveApiFromForm();updateGenerateBtn();toast("API 设置已保存到本机");closeModal("apiModal")};
   $("btnClearApi").onclick=()=>{
     localStorage.removeItem(API_KEY_LS);loadApiToForm();toast("全部 Key 已清除")};
   $("btnTestLlm").onclick=()=>testConnection("llm");
@@ -2701,14 +3015,14 @@ http.createServer((req,res)=>{
   $("btnNewTask").onclick=()=>{
     if(state.generating){toast("生成进行中，先取消再新建");return}
     state.images=[];state.results=[];state.plan=[];state.analysis=null;state.recommended=[];
-    ["pName","pBrand","pAudience","pSelling","pScene","pParams","pKeep","pBan","pBrief","copyOutput"]
+    ["pName","pBrand","pAudience","pSelling","pScene","pParams","pKeep","pBan","pBrief","pMain","copyOutput"]
       .forEach(id=>$(id).value="");
-    renderThumbs();renderResults();renderStyles();buildPlan();updateCutStatus();
+    state.planEdited=false;
+    renderThumbs();renderResults();renderStyles();buildPlan(true);updateCutStatus();updateGenerateBtn();
     $("genStatus").textContent="";$("genProgressWrap").hidden=true;
-    toast("已新建任务，上传商品图开始");
-    window.scrollTo({top:0,behavior:"smooth"})};
-  $("btnBatchTop").onclick=()=>{
-    document.querySelector("#batchPanel").scrollIntoView({behavior:"smooth"})};
+    $("formScroll").scrollTop=0;
+    toast("已新建任务，上传商品图开始")};
+  $("btnBatchTop").onclick=()=>openModal("batchModal");
   document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
   document.querySelectorAll(".modal-back").forEach(m=>m.addEventListener("click",e=>{
     if(e.target===m)m.classList.remove("open")}));
@@ -2731,6 +3045,43 @@ http.createServer((req,res)=>{
   });
   document.addEventListener("input",e=>{
     if(e.target.closest(".controls"))saveConfig()});
+  /* ---- 原版式界面新增接线 ---- */
+  $("btnGenToggle").onclick=()=>{
+    const ex=$("genSettingsExtra");ex.hidden=!ex.hidden;
+    $("btnGenToggle").textContent=ex.hidden?"展开":"收起"};
+  $("btnOpenCopy").onclick=()=>openModal("copyModal");
+  $("pMain").oninput=()=>{$("pBrief").value=$("pMain").value};
+  $("pBrief").oninput=()=>{$("pMain").value=$("pBrief").value};
+  $("countMinus").onclick=()=>setTotalCount(countsTotal(currentCounts())-1);
+  $("countPlus").onclick=()=>setTotalCount(countsTotal(currentCounts())+1);
+  document.querySelectorAll('input[name=engine]').forEach(r=>r.onchange=updateGenerateBtn);
+  $("btnRefStyleReplica").onclick=()=>$("refInput").click();
+  $("btnReplicaTemplate").onclick=()=>{renderLayoutPicker();openModal("layoutModal")};
+  document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{
+    setBrief(b.dataset.scene);toast("已填入还原要求，可在卖点框里修改")});
+  $("noTextToggle").onchange=()=>{
+    $("language").value=$("noTextToggle").checked?"none":"en";
+    toast($("noTextToggle").checked?"图片不加文字已开启":"图片不加文字已关闭");saveConfig()};
+  document.querySelectorAll("[data-genmode]").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("[data-genmode]").forEach(x=>x.classList.toggle("on",x===b));
+    const v=b.dataset.genmode==="template"?"local":"auto";
+    document.querySelector(`input[name=engine][value=${v}]`).checked=true;
+    updateGenerateBtn();
+    toast(b.dataset.genmode==="template"?"模板生成：套用模板风格本地出图":"AI智能生成")});
+  $("socialCopyToggle").onchange=()=>{
+    $("copyToggle").checked=$("socialCopyToggle").checked;updateGenerateBtn()};
+  document.querySelectorAll("[data-layoutcat]").forEach(b=>b.onclick=()=>{
+    const cat=b.dataset.layoutcat;
+    document.querySelectorAll("[data-layoutcat]").forEach(x=>x.classList.toggle("on",x===b));
+    if(cat==="smart"){state.layoutFilter=null;state.selectedLayouts=[];
+      renderLayoutPicker();renderSelectedLayouts();saveConfig();toast("智能匹配：卖点图版式由 AI 智能排版")}
+    else if(cat==="custom"){$("myLayoutInput").click()}
+    else{state.layoutFilter=cat;renderLayoutPicker();
+      toast(cat==="leftright"?"已筛选左右分栏版式":"已筛选上下分栏版式")}
+  });
+  $("btnLayoutCancel").onclick=()=>closeModal("layoutModal");
+  $("btnLayoutConfirm").onclick=()=>{closeModal("layoutModal");renderSelectedLayouts();
+    toast((state.selectedLayouts||[]).length?`已选 ${(state.selectedLayouts||[]).length} 个版式`:"智能匹配版式")};
   /* 托管到点检查 */
   setInterval(()=>{
     const t=localStorage.getItem("taotu-schedule");if(!t||state.generating)return;
@@ -2745,7 +3096,7 @@ http.createServer((req,res)=>{
 }
 function toggleCustomInputs(){
   $("customPlatformWrap").hidden=$("platform").value!=="custom";
-  $("customCountryWrap").hidden=$("country").value!=="自定义";
+  $("customCountryWrap").hidden=$("country").value!=="其他";
   $("customLanguageWrap").hidden=$("language").value!=="custom";
 }
 function renderLibrary(){
@@ -2762,14 +3113,32 @@ function renderLibrary(){
     const it=items[+b.dataset.lib];
     if(await addImageDataUrl(it.src,it.name)){closeModal("libraryModal");toast("已从历史图片加入商品图")}});
 }
+function initHero(){
+  const mk=(variant,zoom)=>{
+    const cv=document.createElement("canvas");cv.width=600;cv.height=600;
+    const ctx=cv.getContext("2d");
+    if(zoom){ctx.translate(-180,-260);ctx.scale(1.7,1.7)}
+    drawSampleBottle(ctx,600,600,variant);
+    return cv.toDataURL("image/png")};
+  $("heroImg1").src=mk(0);$("heroImg2").src=mk(1);$("heroImg3").src=mk(2);
+  $("heroImg4").src=mk(2,true);$("heroImg5").src=mk(1,true);
+  $("socialTemplates").innerHTML=STYLES.map(s=>
+    `<button class="chip ${s.id===state.styleId?"on":""}" data-template="${s.id}">${esc(s.name)}</button>`).join("");
+  $("socialTemplates").querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
+    state.styleId=b.dataset.template;renderStyles();initHeroTemplates();
+    toast("已选模板风格："+currentStyle().name,1500)});
+}
+function initHeroTemplates(){
+  document.querySelectorAll("[data-template]").forEach(b=>
+    b.classList.toggle("on",b.dataset.template===state.styleId));
+}
 function init(){
   initSelects();
+  initHero();
   const hadConfig=loadConfig();
   renderCounters();renderSelectedLayouts();renderBatch();renderResults();
   bindEvents();toggleCustomInputs();
-  state.mode="product";
-  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode==="product"));
-  buildPlan();updateGenerateBtn();
+  setMode("product",true);
   const sched=localStorage.getItem("taotu-schedule");
   if(sched){$("scheduleTime").value=sched;
     $("scheduleStatus").className="status-line ok";

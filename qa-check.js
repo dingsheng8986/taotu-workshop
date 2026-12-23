@@ -24,16 +24,18 @@ new Function("ctx", dataSrc + "\n" + pureSrc +
 const LAYOUT_NAMES = eval(layoutSrc);
 
 console.log("== 数据规模 ==");
-check("平台 >= 22（含实测 17 + 增强）", ctx.PLATFORMS.length >= 22, ctx.PLATFORMS.length + " 个");
-["亚马逊","淘宝天猫1688","Temu","TikTok Shop","拼多多","抖音电商","OZON","独立站","Shopee","阿里国际站","速卖通","SHEIN","京东","美客多","Coupang","Wayfair","自定义"]
-  .forEach(n => check("实测平台存在: " + n, ctx.PLATFORMS.some(p => p.name === n)));
+const ORIG_PLATFORMS = ["淘宝天猫1688","亚马逊","TikTok Shop","Shopee","速卖通","独立站","京东","拼多多","抖音电商","Temu","Ozon","SHEIN","美客多","Coupang","Lazada","eBay","阿里国际站","京东全球售","沃尔玛","Shopify","Etsy","Wayfair","其他"];
+check("平台名单与原版一致（顺序）", JSON.stringify(ctx.PLATFORMS.map(p=>p.name)) === JSON.stringify(ORIG_PLATFORMS),
+  ctx.PLATFORMS.length + " 个");
 check("每个平台有完整规范词", ctx.PLATFORMS.every(p => p.ratio && p.bg && p.occupy && p.text && p.tone));
-["美国","欧洲","中国","俄罗斯","东南亚","西班牙","德国","日本","韩国","巴西","墨西哥","自定义"]
-  .forEach(n => check("实测国家/地区存在: " + n, ctx.COUNTRIES.includes(n)));
-check("国家/地区总数 >= 23", ctx.COUNTRIES.length >= 23, ctx.COUNTRIES.length + " 个");
-["英文","中文","俄语","西语","德语","日语","韩语","葡萄牙语","印尼语","泰语","无文字","自定义"]
-  .forEach(n => check("实测语言存在: " + n, ctx.LANGUAGES.some(l => l.name === n)));
-check("比例含实测四种", ["1:1","3:4","9:16","16:9"].every(r => ctx.RATIOS.some(x => x.id === r)));
+const ORIG_COUNTRIES = ["美国","英国","加拿大","澳大利亚","法国","德国","意大利","西班牙","荷兰","瑞典","中国","日本","韩国","新加坡","马来西亚","泰国","越南","菲律宾","印度尼西亚","印度","阿联酋","沙特阿拉伯","墨西哥","巴西","阿根廷","智利","哥伦比亚","波兰","俄罗斯","土耳其","其他"];
+check("地区名单与原版一致（顺序）", JSON.stringify(ctx.COUNTRIES) === JSON.stringify(ORIG_COUNTRIES),
+  ctx.COUNTRIES.length + " 个");
+const ORIG_LANGS = ["中文","英文","繁体中文","日文","韩文","德文","法文","意大利文","西班牙文","葡萄牙文","俄文","阿拉伯文","泰文","越南文","印度尼西亚文","马来文","土耳其文","波兰文","荷兰文","瑞典文","其他","无文字"];
+check("语言名单与原版一致（顺序，末尾保留无文字）",
+  JSON.stringify(ctx.LANGUAGES.map(l=>l.name)) === JSON.stringify(ORIG_LANGS), ctx.LANGUAGES.length + " 种");
+check("比例名单与原版一致", JSON.stringify(ctx.RATIOS.map(r=>r.id)) ===
+  JSON.stringify(["1:1","3:4","4:3","9:16","16:9","2:3","3:2"]));
 check("类目 = 12", ctx.CATEGORIES.length === 12);
 check("每类目有场景/卖点/细节/禁用词", ctx.CATEGORIES.every(c =>
   c.scenes.length >= 4 && c.selling.length >= 4 && c.detail.length >= 3 && c.banned.length >= 1));
@@ -86,14 +88,20 @@ check("mixColor 中点", ctx.mixColor("#000000", "#ffffff", 0.5) === "#808080");
 
 console.log("== 结构与默认值（原站实测） ==");
 check("默认结构白底0卖点3场景2其他2", html.includes("mainCounts={white:0,selling:3,scene:2,other:2}"));
-check("总数下限7上限20校验", html.includes("countsTotal(counts)<7||countsTotal(counts)>20"));
+check("总数下限按模式/上限20校验", html.includes("countsTotal(counts)<minPlanCount()||countsTotal(counts)>20"));
 check("默认平台淘宝天猫1688", html.includes('$("platform").value="taobao"'));
 check("默认国家中国/语言中文/比例1:1", html.includes('$("country").value="中国"') &&
   html.includes('$("language").value="zh"') && html.includes('$("ratio").value="1:1"'));
-check("默认分辨率 2K", html.includes('<option value="2048" selected>2K'));
+check("默认分辨率 2K", html.includes('<option value="2048" selected>分辨率：2K（推荐）'));
 check("爆款风格分析开关默认关", /id="styleToggle">/.test(html) && !/id="styleToggle" checked/.test(html));
 check("上架文案开关默认开", html.includes('id="copyToggle" checked'));
-check("生成按钮含张数与文案提示", html.includes("含上架文案"));
+check("生成按钮原版文案", html.includes("一键生成套图与商品上架文案") &&
+  html.includes("一键生成A+详情与商品上架文案") && html.includes("一键生成服饰穿戴图") &&
+  html.includes("请上传待修正图片") && html.includes("生成带货图文"));
+check("原版式布局骨架", html.includes('id="modeName"') && html.includes('id="heroTitle"') &&
+  html.includes("AI商品套图") && html.includes("选择卖点图版式参考") &&
+  html.includes("卖点图版式参考") && html.includes("智能匹配") && html.includes("左右分栏") &&
+  html.includes("爆款风格分析") && html.includes("限免") && html.includes("采集插件"));
 check("左导航六模式", ["product","aplus","replica","fashion","restore","social"]
   .every(m => html.includes(`data-mode="${m}"`)));
 
