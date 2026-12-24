@@ -109,6 +109,17 @@ input[type=range]{accent-color:var(--blue);width:100%}
 .switch input[type=checkbox]:checked{background:var(--blue)}
 .switch input[type=checkbox]:checked::after{left:21px}
 .switch input[type=radio]{accent-color:var(--blue);width:16px;height:16px}
+.model-group{margin:10px 0 2px;font-weight:600;font-size:13px}
+.model-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;font-size:13px}
+.model-row.dim{opacity:.45}
+.model-row.current{border-color:var(--blue);background:var(--blue-tint)}
+.model-row .mid{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.cost-tag{font-size:11px;padding:1px 8px;border-radius:99px;flex:none;white-space:nowrap}
+.cost-tag.free{background:#e6f6ec;color:#137a3a}
+.cost-tag.paid{background:#fdecec;color:#c62828}
+.cost-tag.unknown{background:#eef1f5;color:#5b6b7f}
+.cur-tag{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--blue);color:#fff;flex:none}
+#modelListWrap{max-height:340px;overflow:auto;padding-right:2px}
 
 /* 生成设置下拉 */
 .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -698,6 +709,8 @@ body.social-mode .controls{width:410px}
       <button class="btn small" data-preset="openai-gen">预设：OpenAI 兼容图片生成</button>
       <button class="btn small" data-preset="mengma">预设：MengMaAI 生图（需本地代理）</button>
     </div>
+    <div class="row" style="margin-top:10px"><label class="switch"><input type="checkbox" id="freeOnlyToggle" checked> 只用免费模型</label></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:4px 0 0">开启后，已知付费模型在下方列表中剔除禁用，保存与生成时也会拦截；未知模型放行但标注「未知」（按服务商计费）。免费/付费判定按 Agnes 官方定价（2026-12-24 核对），其他服务商（如 MengMaAI）不拦截。</p>
     <h3>文本模型（AI 帮写 / 上架文案）</h3>
     <div class="grid2">
       <div class="field"><label>LLM Base URL</label><input type="url" id="llmBase" placeholder="https://apihub.agnes-ai.com/v1"></div>
@@ -717,6 +730,13 @@ body.social-mode .controls{width:410px}
       </select></div>
       <div class="field"><label>连接测试</label><div class="row"><button class="btn small" id="btnTestImg">测试图片连接</button><span class="status-line" id="imgTestStatus" style="margin:0"></span></div></div>
     </div>
+    <h3>视频模型（预留指定）</h3>
+    <div class="grid2">
+      <div class="field"><label>视频模型</label><input type="text" id="vidModel" placeholder="agnes-video-2.5-flash"></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:4px 0 0">本工具当前只生成图片与文案，视频模型指定先保存于此，后续加视频功能时直接用；Agnes 免费视频模型 agnes-video-2.5-flash（agnes-video-2.5 非 flash 版与 3.0 系列为付费）。</p>
+    <h3>可见模型（点「测试连接」后按文本 / 图片 / 视频分组）</h3>
+    <div id="modelListWrap"><p style="font-size:12.5px;color:var(--muted);margin:4px 0">尚未拉取。填好 Base URL 与 Key 后点上方「测试文本连接」或「测试图片连接」，这里会列出该服务商可见的全部模型，标注免费/付费，点按钮即可指定到文本、图片或视频槽位。</p></div>
     <h3>CORS 代理（可选）</h3>
     <div class="grid2">
       <div class="field"><label>代理前缀</label><input type="url" id="apiProxy" placeholder="如 https://你的代理/?url= ，留空直连"></div>
@@ -724,7 +744,7 @@ body.social-mode .controls{width:410px}
         <button class="btn small" id="btnProxyPy">下载 Python 版</button>
         <button class="btn small" id="btnProxyJs">下载 Node 版</button></div></div>
     </div>
-    <p style="font-size:12.5px">说明：有些服务商（如 MengMaAI，实测跨域预检返回 403）不允许浏览器直连，测试会报 Failed to fetch——这不是 Key 错，是对方 CORS 策略拦截。解决办法：在你电脑上运行上面的本地代理脚本（任选其一），然后把图片 Base URL 改成 <b>http://127.0.0.1:8799/v1</b> 再测试；Key 只经过你自己的电脑。MengMaAI 注意：Key 必须是「生图分组」的 Key，模型填 ID（如 gpt-image-2.5-flare）不要填显示名；单张生成约 40–120 秒。AI 生成失败时每张图自动回退本地引擎。</p>
+    <p style="font-size:12.5px">说明：有些服务商（如 MengMaAI，实测跨域预检返回 403）不允许浏览器直连，测试会报 Failed to fetch——这不是 Key 错，是对方 CORS 策略拦截。解决办法：在你电脑上运行上面的本地代理脚本（任选其一），然后把图片 Base URL 改成 <b>http://127.0.0.1:8799/v1</b> 再测试；Key 只经过你自己的电脑。MengMaAI 注意：Key 必须是「生图分组」的 Key，模型填 ID（如 gpt-image-2.6-flare，现行默认；另有 gpt-image-2.6 / 2.5 / 2.5-sunburst）不要填显示名；1K ¥1/张、2K ¥2/张、暂不支持 4K，账户并发上限 1；单张生成约 40–120 秒。AI 生成失败时每张图自动回退本地引擎。</p>
     <div class="row mt">
       <button class="btn primary" id="btnSaveApi">保存设置</button>
       <button class="btn danger" id="btnClearApi">清除全部 Key</button>
@@ -1096,6 +1116,30 @@ function smartAllocation(catId,platformId,sellingCount){
   i=order.length-1;while(total>20){const k=order[i%order.length];if(base[k]>0&&k!=="white"){base[k]--;total--}i--;if(i<-50)break}
   return base;
 }
+/* Agnes 免费/付费判定（官方定价 2026-12-24 核对；未知模型放行标注，不误杀其他服务商） */
+const AGNES_FREE_MODELS=new Set(["agnes-3.0-flash","agnes-2.5-flash",
+  "agnes-image-2.0-flash","agnes-image-2.1-flash","agnes-image-2.5-flash",
+  "agnes-video-2.5-flash","agnes-video-v2.0"]);
+function classifyModel(id){const s=String(id||"").toLowerCase();
+  if(s.includes("video"))return "video";
+  if(s.includes("image"))return "image";
+  return "text"}
+function modelCost(id,baseUrl){
+  if(!/agnes-ai/i.test(String(baseUrl||"")))return "unknown";
+  const s=String(id||"").trim().toLowerCase();
+  if(AGNES_FREE_MODELS.has(s))return "free";
+  if(s==="agnes-sys1-1.0"||/-pro($|-)/.test(s)||/-(beta|theta)($|-)/.test(s)
+    ||/^agnes-video-2\.5$/.test(s)||/^agnes-video-3(\.|-|$)/.test(s))return "paid";
+  return "unknown"}
+function freeOnlyOf(a){return !a||a.freeOnly===undefined?true:!!a.freeOnly}
+function paidModelBlock(a){ /* freeOnly 开且槽位是已知付费 Agnes 模型时返回拦截说明，否则空串 */
+  if(!a||!freeOnlyOf(a))return "";
+  const bad=[];
+  if(modelCost(a.llmModel,a.llmBase)==="paid")bad.push("文本模型 "+a.llmModel);
+  if(modelCost(a.imgModel,a.imgBase)==="paid")bad.push("图片模型 "+a.imgModel);
+  if(modelCost(a.vidModel,a.llmBase)==="paid"||modelCost(a.vidModel,a.imgBase)==="paid")
+    bad.push("视频模型 "+a.vidModel);
+  return bad.length?bad.join("、"):""}
 /*PURE_END*/
 
 const $=id=>document.getElementById(id);
@@ -2065,28 +2109,73 @@ function getApiSettings(){try{return JSON.parse(localStorage.getItem(API_KEY_LS)
 function loadApiToForm(){const a=getApiSettings();
   $("llmBase").value=a.llmBase||"";$("llmModel").value=a.llmModel||"";$("llmKey").value=a.llmKey||"";
   $("imgBase").value=a.imgBase||"";$("imgModel").value=a.imgModel||"";$("imgKey").value=a.imgKey||"";
+  $("vidModel").value=a.vidModel||"";
+  $("freeOnlyToggle").checked=freeOnlyOf(a);
   $("imgMode").value=a.imgMode||"agnes";$("apiProxy").value=a.apiProxy||"";
 }
-function saveApiFromForm(){
-  const a={llmBase:$("llmBase").value.trim().replace(/\/$/,""),llmModel:$("llmModel").value.trim(),llmKey:$("llmKey").value.trim(),
+function collectApiFromForm(){
+  return {llmBase:$("llmBase").value.trim().replace(/\/$/,""),llmModel:$("llmModel").value.trim(),llmKey:$("llmKey").value.trim(),
     imgBase:$("imgBase").value.trim().replace(/\/$/,""),imgModel:normalizeModelId($("imgModel").value),imgKey:$("imgKey").value.trim(),
+    vidModel:normalizeModelId($("vidModel").value),freeOnly:$("freeOnlyToggle").checked,
     imgMode:$("imgMode").value,apiProxy:$("apiProxy").value.trim()};
-  $("imgModel").value=a.imgModel;
+}
+function saveApiFromForm(){
+  const a=collectApiFromForm();
+  $("imgModel").value=a.imgModel;$("vidModel").value=a.vidModel;
   localStorage.setItem(API_KEY_LS,JSON.stringify(a));return a;
 }
+let lastModelList=null,lastModelBase="";
+function renderModelList(ids,baseUrl){
+  const wrap=$("modelListWrap");if(!wrap)return;
+  lastModelList=(ids||[]).slice();lastModelBase=baseUrl||"";
+  const freeOnly=$("freeOnlyToggle")?$("freeOnlyToggle").checked:freeOnlyOf(getApiSettings());
+  const slots={text:{label:"文本模型",input:"llmModel"},image:{label:"图片模型",input:"imgModel"},
+    video:{label:"视频模型",input:"vidModel"}};
+  const current={text:$("llmModel").value.trim(),image:$("imgModel").value.trim(),video:$("vidModel").value.trim()};
+  let html='<p style="font-size:12.5px;color:var(--muted);margin:4px 0">来源：'+esc(baseUrl||"")
+    +'。点按钮把模型指定到对应槽位（该槽位的 Base URL 需与此服务商一致）；'
+    +(freeOnly?"付费模型已剔除禁用。":"「只用免费模型」已关，付费模型也可指定，请注意计费。")+"</p>";
+  for(const kind of ["text","image","video"]){
+    const group=lastModelList.filter(id=>classifyModel(id)===kind);
+    if(!group.length)continue;
+    html+='<div class="model-group">'+slots[kind].label+"（"+group.length+"）</div>";
+    for(const id of group){
+      const cost=modelCost(id,baseUrl);
+      const blocked=cost==="paid"&&freeOnly;
+      const tag=cost==="free"?'<span class="cost-tag free">免费</span>'
+        :cost==="paid"?'<span class="cost-tag paid">'+(blocked?"付费·已剔除":"付费")+"</span>"
+        :'<span class="cost-tag unknown" title="不在 Agnes 免费/付费名单内，按服务商计费">未知</span>';
+      const cur=current[kind]===id;
+      html+='<div class="model-row'+(blocked?" dim":"")+(cur?" current":"")+'" data-model="'+esc(id)+'" data-kind="'+kind+'">'
+        +'<span class="mid">'+esc(id)+"</span>"+tag
+        +(cur?'<span class="cur-tag">当前</span>':"")
+        +'<button class="btn small model-pick" data-pick="'+esc(id)+'" data-kind="'+kind+'"'
+        +(blocked?" disabled":"")+">设为"+slots[kind].label+"</button></div>";
+    }
+  }
+  if(!lastModelList.length)html+='<p style="font-size:12.5px;color:var(--muted)">该服务商未返回模型列表，可直接在上方槽位里手填模型 ID。</p>';
+  wrap.innerHTML=html;
+  wrap.querySelectorAll(".model-pick").forEach(b=>b.onclick=()=>{
+    const kind=b.dataset.kind;
+    $(slots[kind].input).value=b.dataset.pick;
+    toast("已设为"+slots[kind].label+"："+b.dataset.pick+"（记得点保存设置）");
+    renderModelList(lastModelList,lastModelBase);
+  });
+}
+window.renderModelList=renderModelList;
 const PRESETS={
   agnes:{llmBase:"https://apihub.agnes-ai.com/v1",llmModel:"agnes-3.0-flash",
-    imgBase:"https://apihub.agnes-ai.com/v1",imgModel:"agnes-image-2.5-flash",imgMode:"agnes"},
+    imgBase:"https://apihub.agnes-ai.com/v1",imgModel:"agnes-image-2.5-flash",imgMode:"agnes",vidModel:"agnes-video-2.5-flash"},
   "openai-edit":{llmBase:"https://api.openai.com/v1",llmModel:"gpt-4o-mini",
     imgBase:"https://api.openai.com/v1",imgModel:"gpt-image-1",imgMode:"openai-edit"},
   "openai-gen":{llmBase:"https://api.openai.com/v1",llmModel:"gpt-4o-mini",
     imgBase:"https://api.openai.com/v1",imgModel:"gpt-image-1",imgMode:"openai-gen"},
-  mengma:{imgBase:"https://mengmaai.pro/v1",imgModel:"gpt-image-2.5-flare",imgMode:"openai-edit"}
+  mengma:{imgBase:"https://mengmaai.pro/v1",imgModel:"gpt-image-2.6-flare",imgMode:"openai-edit"}
 };
 function normalizeModelId(v){v=(v||"").trim();
   if(/\s/.test(v))v=v.toLowerCase().replace(/\s+/g,"-");
   return v}
-function apiUrl(base,path){const a=getApiSettings();const full=base+path;const px=(a.apiProxy||"").trim();
+function apiUrl(base,path,proxyOverride){const a=getApiSettings();const full=base+path;const px=(proxyOverride!==undefined?proxyOverride:(a.apiProxy||"")).trim();
   if(!px)return full;
   if(px.includes("{url}"))return px.replace("{url}",encodeURIComponent(full));
   if(/[=?]$/.test(px))return px+encodeURIComponent(full);
@@ -2098,8 +2187,10 @@ async function fetchWithTimeout(url,opts,ms){
   finally{clearTimeout(t)}
 }
 async function llmChat(messages){
-  bumpUsage("apiCalls",1);
   const a=getApiSettings();
+  if(freeOnlyOf(a)&&modelCost(a.llmModel,a.llmBase)==="paid")
+    throw new Error("已拦截付费模型 "+a.llmModel+"：当前开启「只用免费模型」，请到 API 设置把文本模型换成免费模型（如 agnes-3.0-flash），或关闭该开关");
+  bumpUsage("apiCalls",1);
   if(!a.llmBase||!a.llmKey)throw new Error("未配置 LLM API");
   const res=await fetchWithTimeout(apiUrl(a.llmBase,"/chat/completions"),{method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+a.llmKey},
@@ -2118,8 +2209,10 @@ function downscaleDataUrl(img,maxSide,mime){
   return cv.toDataURL(mime||"image/jpeg",.88);
 }
 async function aiGenerateImage(planItem,f){
-  bumpUsage("apiCalls",1);
   const a=getApiSettings();
+  if(freeOnlyOf(a)&&modelCost(a.imgModel,a.imgBase)==="paid")
+    throw new Error("已拦截付费模型 "+a.imgModel+"：当前开启「只用免费模型」，请到 API 设置把图片模型换成免费模型（如 agnes-image-2.5-flash），或关闭该开关");
+  bumpUsage("apiCalls",1);
   if(!a.imgBase||!a.imgKey)throw new Error("未配置图片 API（在 API 设置中填写）");
   const refs=state.images.slice(0,3).map(it=>downscaleDataUrl(it.img,1024));
   const size=canvasSize(f.ratio,f.longEdge);
@@ -2159,16 +2252,21 @@ async function aiGenerateImage(planItem,f){
   throw new Error("图片 API 未返回 b64_json 或 url");
 }
 async function testConnection(kind){
-  saveApiFromForm();const a=getApiSettings();
+  const a=collectApiFromForm();
+  const block=paidModelBlock(a);
+  if(block)toast("注意："+block+" 是付费模型，本次只测试连接、不保存设置（「只用免费模型」开启中）",6000);
+  else saveApiFromForm();
   const base=kind==="llm"?a.llmBase:a.imgBase,key=kind==="llm"?a.llmKey:a.imgKey;
   const el=$(kind==="llm"?"llmTestStatus":"imgTestStatus");
   if(!base||!key){el.className="status-line err";el.textContent="先填写 Base URL 与 Key";return}
   el.className="status-line";el.textContent="测试中…";
   try{
-    const res=await fetchWithTimeout(apiUrl(base,"/models"),{headers:{"Authorization":"Bearer "+key}},30000);
+    const res=await fetchWithTimeout(apiUrl(base,"/models",a.apiProxy),{headers:{"Authorization":"Bearer "+key}},30000);
     if(res.ok){const j=await res.json().catch(()=>({}));
-      const n=(j.data||[]).length;
-      el.className="status-line ok";el.textContent="连接成功"+(n?`，可见 ${n} 个模型`:"")}
+      const ids=(j.data||[]).map(m=>(m&&(m.id||m.name))||m).filter(x=>typeof x==="string"&&x);
+      el.className="status-line ok";
+      el.textContent="连接成功"+(ids.length?`，可见 ${ids.length} 个模型（已在下方按文本/图片/视频分组，点选指定）`:"");
+      renderModelList(ids,base)}
     else{el.className="status-line err";el.textContent="返回 "+res.status+"，请检查 Key 与地址"}
   }catch(e){el.className="status-line err";el.textContent="失败："+e.message}
 }
@@ -3428,6 +3526,7 @@ function bindEvents(){
   document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
     const p=PRESETS[b.dataset.preset];
     if(p.llmBase){$("llmBase").value=p.llmBase;$("llmModel").value=p.llmModel}
+    if(p.vidModel)$("vidModel").value=p.vidModel;
     $("imgBase").value=p.imgBase;$("imgModel").value=p.imgModel;$("imgMode").value=p.imgMode;
     toast(b.dataset.preset==="mengma"?"MengMa 预设已填入：还需运行下方本地代理并把 Base URL 改为 http://127.0.0.1:8799/v1":"预设已填入，补上你的 API Key 后保存",5200)});
 
@@ -3491,7 +3590,11 @@ http.createServer((req,res)=>{
     toast("已下载：运行 python mengma-proxy.py 后，把图片 Base URL 改为 http://127.0.0.1:8799/v1 再测试",6000)};
   $("btnProxyJs").onclick=()=>{downloadText("mengma-proxy.js",PROXY_JS);
     toast("已下载：运行 node mengma-proxy.js 后，把图片 Base URL 改为 http://127.0.0.1:8799/v1 再测试",6000)};
-  $("btnSaveApi").onclick=()=>{saveApiFromForm();updateGenerateBtn();toast("API 设置已保存到本机");closeModal("apiModal")};
+  $("btnSaveApi").onclick=()=>{
+    const block=paidModelBlock(collectApiFromForm());
+    if(block){toast("未保存："+block+" 是付费模型，当前开启「只用免费模型」。请换免费模型，或关闭该开关后再保存",6000);return}
+    saveApiFromForm();updateGenerateBtn();toast("API 设置已保存到本机");closeModal("apiModal")};
+  $("freeOnlyToggle").onchange=()=>{if(lastModelList)renderModelList(lastModelList,lastModelBase)};
   $("btnClearApi").onclick=()=>{
     localStorage.removeItem(API_KEY_LS);loadApiToForm();toast("全部 Key 已清除")};
   $("btnTestLlm").onclick=()=>testConnection("llm");
