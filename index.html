@@ -1140,6 +1140,99 @@ function paidModelBlock(a){ /* freeOnly 开且槽位是已知付费 Agnes 模型
   if(modelCost(a.vidModel,a.llmBase)==="paid"||modelCost(a.vidModel,a.imgBase)==="paid")
     bad.push("视频模型 "+a.vidModel);
   return bad.length?bad.join("、"):""}
+/* AI 生图提示词：按类型写死画面骨架。参考图只锁商品本身，背景/场景必须按本张重生成，
+   否则参考图是白底时模型会整套复制白底（用户实测 Agnes 7 张全白底的根因）。 */
+function buildPrompt(type,f,style,cat,platform,title,index){
+  f=f||{};const idx=Number(index)||0;
+  const mod=MODULES.find(m=>m.id===type)||MODULES[1];
+  const pts=splitList(f.selling).length?splitList(f.selling):cat.selling.slice(0,4);
+  const langName=(LANGUAGES.find(l=>l.id===f.language)||{}).name||"简体中文";
+  const headline=String(title||"").trim()||(type==="selling"?(pts[idx%pts.length]||mod.defTitle):mod.defTitle);
+  const userScenes=splitList(f.scene);
+  const sceneName=userScenes.length?userScenes[idx%userScenes.length]
+    :(cat.scenes&&cat.scenes.length?cat.scenes[idx%cat.scenes.length]:"真实生活场景");
+  const isWhiteStyle=style.id==="minimal"||style.id==="crossborder"||/极简白底/.test(style.name||"");
+  const palette=(style.palette||[]).filter(c=>!/^#fff(fff)?$/i.test(c)&&luminance(c)<0.93);
+  const posterColors=(palette.length?palette:[style.accent||"#e8cfae",style.bg||"#f7ead9"]).join("、");
+  const transparent=/透明|pvc|玻璃|亚克力/i.test((f.name||"")+" "+(f.selling||""));
+  const badges=[0,1,2].map(k=>pts[(idx+k)%pts.length]).filter(Boolean);
+  const headlineZh=(f.noText||!headline)?""
+    :`图上大标题必须逐字渲染为「${headline}」，一字不改、不增删、不翻译；除大标题与指定徽章外不要生成其他小字、参数表或装饰文字，避免乱码。`;
+  const headlineEn=(f.noText||!headline)?"no text overlay"
+    :`bold exact headline text "${headline}" rendered verbatim, no extra small text, no gibberish characters`;
+  let zh="",en="";
+  switch(type){
+    case "white":
+      zh="画面骨架（白底主图）：纯白背景（RGB 255,255,255）电商合规主图，商品居中完整展示、占画面约85%，柔和接触阴影，无文字、无道具、无水印、无边框。即使参考图带场景，也必须换成纯白背景。";
+      en="pure white background (RGB 255,255,255) compliant e-commerce hero shot, product centered filling about 85% of frame, soft contact shadow, no text, no props, no watermark; replace any reference background with pure white";
+      break;
+    case "scene":
+      zh=`画面骨架（场景渲染图）：把商品放进「${sceneName}」的真实生活环境全貌里使用——能看到该场景的空间纵深与家具/台面，周围自然摆放2-3件与场景匹配的生活道具（如餐具、绿植、织物、书籍，按场景搭配），商品处于正在被使用的状态、为视觉焦点，自然光从窗边洒入，有真实光影与景深。背景必须是真实生活场景，禁止纯白背景、禁止纯色影棚背景、禁止商品孤立悬浮在空白里。画面为主，不要堆文字${f.noText?"":`；如加字只允许底部一行短卖点「${pts[idx%pts.length]||""}」`}。`;
+      en=`full lifestyle environment scene set in "${sceneName}", visible room depth and furniture/surfaces, 2-3 matching lifestyle props around, product in use as the focal point, natural window light, realistic shadows and depth of field, NOT a white background, NOT a studio backdrop, product not floating in empty space`;
+      break;
+    case "model":
+      zh=`画面骨架（模特/手持场景图）：真人出镜，在「${sceneName}」真实生活场景中手持或正在使用商品，自然表情与动作，展示商品真实尺寸比例；环境全貌入画，带2-3件场景道具，自然光。背景必须是真实生活场景，禁止纯白背景、禁止纯色影棚背景。${headlineZh}`;
+      en=`a real person holding and using the product in a "${sceneName}" lifestyle environment, natural expression, showing true scale, full scene with props and natural light, NOT a white background, NOT a studio backdrop, ${headlineEn}`;
+      break;
+    case "selling":
+      zh=`画面骨架（卖点海报图）：${isWhiteStyle?"干净浅色海报背景（本风格为极简白底类）":`用风格配色（${posterColors}）做渐变/色块海报背景，不要纯白背景`}，商品大特写占画面主体、带真实投影，卖点徽章只用这几个词：${badges.map(b=>"「"+b+"」").join("、")}；副标题最多一行短句或不加。${headlineZh}`;
+      en=`${isWhiteStyle?"clean light poster background":"colorful e-commerce poster background with gradient and color blocks in "+posterColors+", NOT a plain white background"}, large product hero close-up with realistic shadow, feature badges only with these words: ${badges.join(", ")}, ${headlineEn}`;
+      break;
+    case "detail":
+      zh=`画面骨架（细节特写图）：微距特写聚焦「${cat.detail&&cat.detail.length?cat.detail[idx%cat.detail.length]:"工艺细节"}」，商品局部占满画面、材质纹理清晰，放在浅色木质/石材台面上或带手部参照，浅景深，标注线最多2条指向细节；不要整图纯白空荡、不要商品远远缩小。${headlineZh}`;
+      en=`macro detail close-up of "${cat.detail&&cat.detail.length?cat.detail[idx%cat.detail.length]:"craftsmanship detail"}", product part filling the frame, clear material texture, on a light wood or stone surface or with a hand for scale, shallow depth of field, at most two annotation lines, NOT a plain white background, not an empty white frame, ${headlineEn}`;
+      break;
+    case "size":
+      zh=`画面骨架（尺寸参数图）：商品放在浅色场景化台面（木桌/家居台面）上，带清晰的尺寸标注线与双向箭头，旁置简洁参数表${f.params?"，数字只用已提供参数、不得编造":"，未提供具体数字时只画标注线、不编造数字"}；背景浅色场景化，不要纯白空荡。${headlineZh}`;
+      en=`product on a light styled tabletop scene with clear dimension lines and double-headed arrows plus a clean specification table${f.params?", numbers only from the provided specs, do not invent numbers":", no invented numbers"}, light scenic background, NOT a plain white background, ${headlineEn}`;
+      break;
+    case "compare":
+      zh=`画面骨架（左右对比图）：左右分屏对比，左半「普通款」画面灰暗、场景凌乱，右半「本品」在明亮真实生活场景中使用、色彩鲜活，中间有清晰分界线；左右标签逐字为「普通款」与「本品」，差异点用短徽章标注。不要纯白背景。${headlineZh}`;
+      en=`split-screen comparison, left half dull ordinary version in a messy dim setting labeled exactly "普通款", right half this product bright and in use in a real lifestyle scene labeled exactly "本品", clear divider, short difference badges, NOT a plain white background, ${headlineEn}`;
+      break;
+    case "packaging":
+      zh=`画面骨架（包装开箱图）：包装盒与商品及全部配件同框平铺在木质桌面/家居台面上，带开箱氛围道具（绿植、织物一角），清单式整齐排版；背景场景化，不要纯白空荡。${headlineZh}`;
+      en=`packaging box together with the product and all accessories in a flat lay on a wooden tabletop with subtle lifestyle props, tidy checklist layout, scenic background, NOT a plain white background, ${headlineEn}`;
+      break;
+    case "angles":
+      zh=`画面骨架（多角度图）：同一商品正面、侧面、背面、细节共3-4个角度同框排列在柔和渐变色块背景（配色 ${posterColors}）上，每角度带真实投影、大小一致；不要纯白背景、不要角度重复。${headlineZh}`;
+      en=`multi-angle collage of the same product: front, side, back and detail views arranged on a soft gradient color-block background (${posterColors}), consistent size with realistic shadows, NOT a plain white background, ${headlineEn}`;
+      break;
+    case "sku":
+      zh=`画面骨架（SKU多色图）：商品多个颜色/规格整齐排列在场景化层架或台面上（如家居层板、桌面），每个带简短色名/规格标签，背景为浅色生活场景；不要纯白空荡。${headlineZh}`;
+      en=`color and size variants of the product neatly lined up on a styled shelf or tabletop in a light lifestyle scene, short color/spec labels, NOT a plain white background, ${headlineEn}`;
+      break;
+    case "trust":
+      zh=`画面骨架（信任售后图）：温暖真实的服务场景（打包发货/质检台/家居使用场景），商品为焦点，配质检、发货、售后三个简洁图标徽章，文字只用「品质质检」「极速发货」「售后无忧」；不要伪造证书、印章与品牌Logo，不要纯白空荡。${headlineZh}`;
+      en=`warm trustworthy service scene (packing, quality-check bench or home use) with the product as focal point, three simple icon badges labeled exactly "品质质检", "极速发货", "售后无忧", no fake certificates or logos, NOT a plain white background, ${headlineEn}`;
+      break;
+    default:
+      zh=`画面要求：${mod.zh}。背景场景化，不要纯白空荡。${headlineZh}`;
+      en=`${mod.en}, scenic background, NOT a plain white background, ${headlineEn}`;
+  }
+  const transparentZh=(transparent&&(type==="scene"||type==="selling"||type==="model"))
+    ?"商品为透明材质，必须放在深色或木质台面/彩色背景上衬托轮廓，边缘高光清晰可见，透明边缘与背景对比分明，不要让商品融进浅色背景里。":"";
+  const transparentEn=transparentZh
+    ?" The product is transparent material: place it on a dark or wooden surface / colored background so its silhouette and edge highlights are clearly visible.":"";
+  const styleScene=(type!=="white"&&/白底|影棚/.test(style.scene||""))?"":(style.scene?`，${style.scene}`:"");
+  const stylePromptEn=type==="white"?(style.prompt||"")
+    :String(style.prompt||"").replace(/clean white background|white background/gi,"colored lifestyle background");
+  return [
+    `为电商平台「${platform.name}」生成一张${mod.name}，比例 ${f.ratio||"1:1"}，目标市场 ${f.country||""}，图上文字语言：${langName}。`,
+    `商品：${f.name||cat.name}${f.brand?`（品牌 ${f.brand}）`:""}，类目 ${cat.name}。核心卖点：${pts.join("、")}。`,
+    f.audience?`适用人群：${f.audience}。`:"",
+    f.params?`具体参数：${String(f.params).replace(/\n/g,"；")}。`:"",
+    zh,transparentZh,
+    `风格：${style.name}${styleScene}，构图 ${style.composition}，配色 ${(style.palette||[]).join(" ")}，字体气质 ${style.font}。`,
+    type==="white"
+      ?`平台规范：${platform.bg}；${platform.occupy}；${platform.text}。`
+      :`平台规范：符合${platform.name}图文规范；${platform.occupy}；${platform.text}。`,
+    f.keep?`必须保留：${f.keep}。`:"",f.ban?`禁忌：${f.ban}。`:"",
+    f.noText?"图片不添加任何文字：突出产品使用场景，不要标题、卖点字、角标与水印。":"",
+    "参考图锁定（分层）：只锁定商品本身的外形、颜色、材质与结构，与参考图保持完全一致、不要变形；背景、场景、道具、光线必须按本张要求重新生成，不要复制参考图的背景。不要乱码文字，不要水印，不要竞品 Logo。",
+    `English: ${en}.${transparentEn} Style: ${stylePromptEn}. Keep only the product itself identical to the reference image (shape, color, material, structure); replace the background and scene as described above, do not copy the reference background.`
+  ].filter(Boolean).join("\n");
+}
 /*PURE_END*/
 
 const $=id=>document.getElementById(id);
@@ -1572,24 +1665,6 @@ case "trust":return{title:"买得放心用得安心",sub:"品质保障 · 售后
 default:return{title:name,sub:""};
 }
 }
-function buildPrompt(type,f,style,cat,platform){
-const mod=MODULES.find(m=>m.id===type);
-const pts=sellingPoints().join("、");
-const langName=(LANGUAGES.find(l=>l.id===f.language)||{}).name||"简体中文";
-return [
-`为电商平台「${platform.name}」生成一张${mod.name}，比例 ${f.ratio}，目标市场 ${f.country}，图上文字语言：${langName}。`,
-`商品：${f.name||cat.name}${f.brand?`（品牌 ${f.brand}）`:""}，类目 ${cat.name}。核心卖点：${pts}。`,
-f.audience?`适用人群：${f.audience}。`:"",f.scene?`期望场景：${f.scene}。`:"",
-f.params?`具体参数：${f.params.replace(/\n/g,"；")}。`:"",
-`画面要求：${mod.zh}。`,
-`风格：${style.name}，${style.scene}，构图 ${style.composition}，配色 ${style.palette.join(" ")}，字体气质 ${style.font}。`,
-`平台规范：${platform.bg}；${platform.occupy}；${platform.text}。`,
-f.keep?`必须保留：${f.keep}。`:"",f.ban?`禁忌：${f.ban}。`:"",
-f.noText?"图片不添加任何文字：突出产品使用场景，不要标题、卖点字、角标与水印。":"",
-`保持商品外观、颜色、结构与参考图完全一致，不要变形，不要乱码文字，不要水印，不要竞品 Logo。`,
-`English: ${mod.en}. Style: ${style.prompt}. Keep the product identical to the reference image.`
-].filter(Boolean).join("\n");
-}
 function minPlanCount(){return ["fashion","social","restore"].includes(state.mode)?1:7}
 function buildPlan(silent){
 const f=fields(),cat=currentCategory(),platform=currentPlatform(),style=currentStyle(),pts=sellingPoints();
@@ -1605,12 +1680,12 @@ const AUTO_LAYOUTS=["layout-2","layout-4","layout-15","layout-7","layout-12","la
 const layoutId=type==="selling"?((state.selectedLayouts||[])[i]||AUTO_LAYOUTS[i%AUTO_LAYOUTS.length]):null;
 const layout=layoutId?findLayout(layoutId):null;
 plan.push({type,title:t.title,sub:t.sub,tags:pts.slice(i,i+3).join("，"),layoutId,
-prompt:buildPrompt(type,f,style,cat,platform)+(layout?("\n卖点图版式参考："+layout.name+"（标题位置 "+layout.titlePos+"，窗格 "+layout.windowShape+"×"+layout.windowCount+"，装饰 "+layout.decor+"）。"):"")});
+prompt:buildPrompt(type,f,style,cat,platform,t.title,i)+(layout?("\n卖点图版式参考："+layout.name+"（标题位置 "+layout.titlePos+"，窗格 "+layout.windowShape+"×"+layout.windowCount+"，装饰 "+layout.decor+"）。"):"")});
 }
 }
 const tpl=(state.mode==="social"&&state.socialGenMode==="template"&&state.socialTplId)?SOCIAL_TEMPLATES.find(t=>t.id===state.socialTplId):null;
 if(tpl)plan.forEach((pp,i)=>{const seg=tpl.flow[i%3];pp.title=seg;pp.sub=tpl.hook;
-pp.prompt+="\n带货图文模板「"+tpl.name+"」（"+tpl.cat+"）流程："+tpl.flow.join(" → ")+"；本张负责「"+seg+"」，场景："+tpl.scene+"，标题句式参考："+tpl.hook+"。卖点版式："+((findLayout(tpl.layoutId)||{}).name||"")+"。"});
+pp.prompt+="\n本张大标题逐字渲染为「"+seg+"」，一字不改。带货图文模板「"+tpl.name+"」（"+tpl.cat+"）流程："+tpl.flow.join(" → ")+"；本张负责「"+seg+"」，场景："+tpl.scene+"，标题句式参考："+tpl.hook+"。卖点版式："+((findLayout(tpl.layoutId)||{}).name||"")+"。"});
 state.plan=plan;renderPlan();
 if(!silent)toast(`套图计划已生成：共 ${plan.length} 张，每张标题与提示词可编辑`);
 return plan;
