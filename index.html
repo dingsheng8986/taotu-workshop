@@ -228,6 +228,34 @@ input[type=range]{accent-color:var(--blue);width:100%}
 .result-card .pick{position:absolute;bottom:8px;left:8px;width:20px;height:20px;accent-color:var(--blue);cursor:pointer}
 .empty{text-align:center}
 
+
+/* ---------- 带货图文模板库卡片墙 ---------- */
+.hero.wide{max-width:1280px}
+.tpl-lib{text-align:left;margin-top:26px}
+.tpl-cats{display:flex;gap:22px;overflow-x:auto;padding:2px 2px 0;scrollbar-width:thin}
+.tpl-cat{flex:none;border:0;background:transparent;padding:6px 1px 9px;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap}
+.tpl-cat:hover{color:var(--ink)}
+.tpl-cat.on{color:var(--ink);font-weight:700;border-bottom-color:var(--blue)}
+.tpl-tools{display:flex;align-items:center;gap:12px;margin:14px 0 16px}
+.tpl-tools input{flex:none;width:230px;height:34px;border:1px solid var(--line-strong);border-radius:99px;padding:0 14px;background:#fff}
+.tpl-tools .cnt{font-size:12.5px;color:var(--muted)}
+.tpl-tools .spacer{flex:1}
+.tpl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1320px){.tpl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1080px){.tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tpl-card{position:relative;background:#fff;border:1.5px solid transparent;border-radius:16px;padding:12px;cursor:pointer;text-align:left;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.tpl-card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.tpl-card.on{border-color:var(--blue)}
+.tpl-card .check{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;line-height:22px;text-align:center;display:none;z-index:2}
+.tpl-card.on .check{display:block}
+.tpl-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tpl-shots canvas{width:100%;aspect-ratio:3/4;display:block;border-radius:8px;background:var(--card)}
+.tpl-name{margin-top:11px;font-size:14px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-flow{margin-top:3px;font-size:12px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.tpl-meta{margin-top:7px;display:flex;gap:6px;flex-wrap:wrap}
+.tpl-meta span{font-size:11px;color:var(--ink-2);background:var(--card);border-radius:99px;padding:1px 8px}
+.tpl-empty{text-align:center;color:var(--muted);padding:44px 0;font-size:13.5px}
+
 /* ---------- 弹窗 ---------- */
 .modal-back{position:fixed;inset:0;background:rgba(26,34,51,.45);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
 .modal-back.open{display:flex}
@@ -530,6 +558,7 @@ textarea.output{width:100%;min-height:300px;border:1px solid var(--line-strong);
   <div class="results-toolbar" id="resultsToolbar" hidden>
     <span class="count" id="resultCount">还没有生成结果</span>
     <button class="btn small primary" id="btnModeAction" hidden>模式动作</button>
+    <button class="btn small" id="btnBackTpl" hidden>← 返回模板库</button>
     <button class="btn small" id="btnSelectAll">全选</button>
     <button class="btn small" id="btnDownloadSelected">下载勾选</button>
     <button class="btn small" id="btnDownloadZip">全部 ZIP</button>
@@ -542,8 +571,18 @@ textarea.output{width:100%;min-height:300px;border:1px solid var(--line-strong);
   <div class="empty hero" id="resultsEmpty">
     <h1 id="heroTitle">AI商品套图</h1>
     <div class="sub" id="heroSub">上传商品图，AI 即刻生成<span class="blue">符合多电商平台规范</span>的高转化率商品套图。</div>
-    <div class="template-row" id="socialTemplates" hidden></div>
-    <div class="hero-card">
+    <div class="tpl-lib" id="socialLib" hidden>
+      <div class="tpl-cats" id="tplCats" role="tablist" aria-label="模板分类"></div>
+      <div class="tpl-tools">
+        <input type="search" id="tplSearch" placeholder="搜索模板名称" aria-label="搜索模板名称">
+        <span class="cnt" id="tplCount"></span>
+        <span class="spacer"></span>
+        <button class="btn small" id="btnTplResults" hidden>查看生成结果</button>
+      </div>
+      <div class="tpl-grid" id="tplGrid"></div>
+      <div class="tpl-empty" id="tplEmpty" hidden>没有匹配的模板，换个关键词或分类试试。</div>
+    </div>
+    <div class="hero-card" id="heroCard">
       <figure class="hero-fig hero-main">
         <div class="imgbox"><img id="heroImg1" alt="主图示例"></div>
         <figcaption><b>01</b> 主图 (白底/合规)</figcaption>
@@ -864,6 +903,61 @@ const I18N={
  sv:{buy:"Köp nu",feat:"Nyckelfunktioner",spec:"Specifikationer",faq:"Vanliga frågor",ship:"Snabb leverans",ret:"Enkel retur",qa:"Kvalitetskontrollerad",svc:"Pålitlig support",titleHint:"Titel"},
  ar:{buy:"اشترِ الآن",feat:"المزايا الرئيسية",spec:"المواصفات",faq:"الأسئلة الشائعة",ship:"شحن سريع",ret:"إرجاع سهل",qa:"جودة مضمونة",svc:"خدمة موثوقة",titleHint:"العنوان"}
 };
+/* ---------- 带货图文模板库（原创模板，配色/版式/文案框架） ---------- */
+const SOCIAL_TPL_CATS=["男装","女装","运动服饰","鞋包/配饰","运动器械/户外装备","家具/家装","日用/家纺","五金/工具/汽摩","3C数码/家电","美妆/个护","健康/保健"];
+const SOCIAL_TPL_CATMAP={"男装":"fashion","女装":"fashion","运动服饰":"sport","鞋包/配饰":"fashion","运动器械/户外装备":"sport","家具/家装":"home","日用/家纺":"home","五金/工具/汽摩":"auto","3C数码/家电":"digital","美妆/个护":"beauty","健康/保健":"food"};
+/* [名称,分类,流程1,流程2,流程3,风格id,版式id,场景词,标题句式,底色,强调色,剪影] */
+const SOCIAL_TPL_RAW=[
+["通勤型男三件套","男装","不会搭显邋遢","整套上身实测","版型面料理由","minimal","layout-4","城市街头、办公室","男生这样穿，干净又显高","#eef1f5","#2f4a63","shirt"],
+["夏日清爽少年感","男装","闷热黏身出汗","冰感面料上身","透气速干参数","fresh","layout-8","街头、咖啡馆外摆","35度穿它，像开了空调","#e8f4ef","#2e8b6e","shirt"],
+["微胖男生遮肉穿搭","男装","肚子显大没型","垂感遮肉对比","尺码挑选建议","cream","layout-45","衣帽间镜前、通勤地铁口","微胖男生这样穿，肚子藏住了","#fdf0e2","#c96a2b","shirt"],
+["商务休闲一周穿搭","男装","开会见客户没衣服","五天搭配轮换","抗皱好打理","tech","layout-40","办公室、会议室","一周通勤不重样，还不用熨","#e9eff5","#2456a6","shirt"],
+["显瘦通勤穿搭","女装","久坐显胯宽","高腰线实测","垂感面料特写","cream","layout-2","办公室、通勤地铁口","梨形身材也能穿出腰线","#f7ead9","#b07a45","dress"],
+["梨形身材救星","女装","下装难买总卡胯","遮胯版型对比","尺码表怎么选","babysoft","layout-21","衣帽间镜前、周末市集","胯宽腿粗，这条裤子救了我","#fdf0ec","#c97a63","dress"],
+["约会氛围感裙装","女装","拍照总不上镜","裙摆动态展示","面料光泽细节","luxury","layout-3","咖啡馆、夜景街道","穿上它，照片不用修图","#f6e3e0","#a84a5e","dress"],
+["小个子显高公式","女装","压个子显腿短","三七比例穿法","裤长鞋跟搭配","dopamine","layout-12","城市街头、商场扶梯","155穿出165的比例感","#fff0cf","#e4572e","dress"],
+["瑜伽服显瘦实测","运动服饰","卷边勒肉尴尬","拉伸动作展示","高弹面料参数","fresh","layout-33","瑜伽馆、客厅地垫","做下犬式也不卷边","#eef5e9","#4a7a3f","shirt"],
+["跑步速干套装","运动服饰","出汗贴身难受","五公里实测","速干透气数据","outdoor","layout-55","城市跑道、清晨公园","跑完五公里，衣服还是干的","#e9efe4","#3f5a3a","shirt"],
+["健身房力量穿搭","运动服饰","器械勾丝起球","深蹲卧推展示","耐磨支撑细节","tech","layout-17","健身房器械区","深蹲不透、卧推不勒","#e8eef4","#2f6d8f","shirt"],
+["户外防晒穿搭","运动服饰","晒黑又闷热","防晒值实测","凉感面料特写","sunny","layout-54","山间徒步道、海边栈道","防晒做到位，穿着还凉快","#fdf0d5","#c07f24","shirt"],
+["通勤百搭小白鞋","鞋包/配饰","磨脚不跟脚","暴走一万步","软底缓震拆解","minimal","layout-26","通勤地铁口、城市街头","暴走一天，脚一点不累","#ffffff","#b44a1e","shoe"],
+["轻奢腋下包","鞋包/配饰","装不下又压肩","容量实装展示","五金皮质细节","luxury","layout-30","咖啡馆、商场专柜感背景","看着小，居然装下这么多","#262019","#c9a24b","bag"],
+["增高老爹鞋","鞋包/配饰","小个子显矮","上脚比例对比","鞋底结构说明","crossborder","layout-44","城市街头、全身镜前","悄悄增高5厘米，还不累脚","#f2f5f9","#2456a6","shoe"],
+["旅行大容量双肩包","鞋包/配饰","出差东西装不下","分区收纳演示","防水面料实测","outdoor","layout-9","机场、高铁站、酒店桌面","三天行李，一个包搞定","#e9efe4","#e8a33d","bag"],
+["家用哑铃健身","运动器械/户外装备","没时间去健身房","十分钟跟练","重量调节演示","tech","layout-61","客厅地垫、阳台","在家十分钟，练出线条感","#e8eef4","#2f6d8f","dumbbell"],
+["露营帐篷速开","运动器械/户外装备","搭帐篷手忙脚乱","三分钟速开","防风防水实测","outdoor","layout-20","露营营地、草坪","一个人三分钟搭好帐篷","#e9efe4","#3f5a3a","tent"],
+["筋膜枪放松","运动器械/户外装备","运动后肌肉酸","部位使用演示","档位噪音对比","minimal","layout-18","客厅沙发、健身房休息区","酸痛的地方，打一打就松了","#f7f4ef","#b44a1e","tool"],
+["骑行头盔安全","运动器械/户外装备","闷热不透气","佩戴调节展示","防护结构拆解","dopamine","layout-49","城市骑行道、车库","透气又安全，骑行必备","#fff0cf","#e4572e","helmet"],
+["小户型沙发床","家具/家装","客厅太小没客房","一键展开演示","承重面料细节","cream","layout-36","温馨客厅、小户型公寓","白天是沙发，晚上变双人床","#f7ead9","#b07a45","chair"],
+["奶油风餐边柜","家具/家装","餐桌杂物堆满","收纳前后对比","材质尺寸说明","wabi","layout-42","餐厅、奶油风厨房","餐桌终于清空了","#efe9df","#8a7a63","cabinet"],
+["人体工学椅","家具/家装","久坐腰酸背痛","坐姿调节演示","腰托网布特写","tech","layout-7","书房、办公桌面","坐八小时，腰不酸了","#e9eff5","#2f6d8f","chair"],
+["落地氛围灯","家具/家装","房间没氛围感","三档光效展示","遥控定时功能","sunny","layout-64","卧室床头、客厅角落","开灯瞬间，房间高级了","#fdf0d5","#c07f24","lamp"],
+["冰丝凉席套装","日用/家纺","夏天睡着黏身","凉感触摸实测","可水洗演示","fresh","layout-13","卧室床品、阳光阳台","躺下凉而不冰，一夜好眠","#eef5e9","#4a7a3f","bed"],
+["收纳盒全屋整理","日用/家纺","柜子越塞越乱","分类收纳前后","容量叠加说明","minimal","layout-32","衣柜、收纳柜旁","衣柜空出一半的秘密","#ffffff","#2f4a63","box"],
+["浴室免打孔置物","日用/家纺","租房不敢打孔","粘贴安装演示","承重防水实测","crossborder","layout-48","浴室洗漱台、淋浴区","免打孔，承重还这么稳","#f2f5f9","#2456a6","box"],
+["四件套裸睡感","日用/家纺","床品粗糙起球","亲肤贴脸展示","支数面料特写","babysoft","layout-25","卧室床头、晨光窗边","像睡在云朵里","#fdf0ec","#c97a63","bed"],
+["电钻家用维修","五金/工具/汽摩","请师傅上门太贵","打孔拧螺丝演示","扭矩电池参数","tech","layout-58","家里墙面、阳台工作台","女生也能自己装挂画","#e8eef4","#d93a2b","tool"],
+["车载吸尘器","五金/工具/汽摩","车里碎屑难清理","座椅缝隙实吸","吸力续航对比","dopamine","layout-46","车内座椅、后备箱","座椅缝里的渣，一吸就净","#fff0cf","#2e7d9b","tool"],
+["工具箱套装","五金/工具/汽摩","工具东一件西一件","开箱全家福","材质防锈细节","minimal","layout-39","车库工作台、玄关柜","家里维修，一箱全搞定","#f7f4ef","#3a312a","box"],
+["骑行手套防滑","五金/工具/汽摩","手心出汗打滑","握把实测","掌心硅胶特写","outdoor","layout-69","摩托车把、骑行路上","握把再也不打滑了","#e9efe4","#3f5a3a","glove"],
+["无线耳机开箱测评","3C数码/家电","耳机总丢一只","开箱配对演示","音质续航参数","tech","layout-15","办公桌面、通勤地铁","开箱实测：续航比宣称还久","#e9eff5","#2456a6","earbuds"],
+["快充充电宝","3C数码/家电","出门手机没电","快充实测计时","容量体积对比","crossborder","layout-63","通勤包旁、咖啡店工位","半小时充到八成","#f2f5f9","#f2994a","phone"],
+["空气炸锅食谱","3C数码/家电","油炸不健康","三道菜实做","容量清洗演示","sunny","layout-51","明亮厨房台面、早餐吧台","不用油，薯条照样脆","#fdf0d5","#c07f24","appliance"],
+["桌面氛围音箱","3C数码/家电","桌面单调没声音","灯效音效展示","连接方式说明","luxury","layout-16","电竞桌搭、床头柜","桌面氛围感，一台搞定","#262019","#c9a24b","speaker"],
+["持妆粉底实测","美妆/个护","下午脱妆斑驳","上脸半边对比","持妆八小时记录","cream","layout-43","梳妆台晨光、办公室补妆","带妆八小时，底妆还在","#f7ead9","#b07a45","bottle"],
+["敏感肌修护","美妆/个护","换季泛红刺痛","厚敷修护演示","成分安心说明","babysoft","layout-66","浴室洗漱台、梳妆台","换季脸不闹脾气了","#fdf0ec","#c97a63","jar"],
+["显白口红试色","美妆/个护","黄皮总踩雷色号","三支上嘴试色","质地沾杯测试","dopamine","layout-5","梳妆台、自然光窗边","黄皮涂它，显白两个度","#fff0cf","#c22e4a","lipstick"],
+["电动牙刷清洁","美妆/个护","手刷刷不干净","声波震动演示","刷头续航参数","fresh","layout-50","浴室洗漱台","牙缝里的渍，震出来了","#eef5e9","#2e8b6e","brush"],
+["按摩仪肩颈放松","健康/保健","低头族脖子僵","十分钟按摩演示","档位热敷说明","cream","layout-34","办公椅、客厅沙发","脖子僵的时候，靠它放松","#f7ead9","#8a5a33","device"],
+["养生茶饮日常","健康/保健","奶茶喝多负担大","冲泡过程展示","配料表干净说明","guochao","layout-6","办公桌面、下午茶托盘","把奶茶换成它，轻盈多了","#f6ead8","#b3352b","cup"],
+["护眼台灯","健康/保健","写作业眼睛累","照度调节演示","无频闪说明","sunny","layout-24","学生书桌、书房","光线柔和，眼睛不累","#fdf0d5","#c07f24","lamp"],
+["益生菌日常管理","健康/保健","肚子胀气不舒服","每日一包场景","菌株含量说明","fresh","layout-60","早餐餐桌、办公桌面","每天一包，肠胃轻负担","#eef5e9","#4a7a3f","jar"]
+];
+const SOCIAL_TEMPLATES=SOCIAL_TPL_RAW.map((r,i)=>({
+  id:"tpl-"+(i+1),name:r[0],cat:r[1],flow:[r[2],r[3],r[4]],styleId:r[5],layoutId:r[6],
+  scene:r[7],hook:r[8],palette:[r[9],r[10]],shape:r[11],categoryId:SOCIAL_TPL_CATMAP[r[1]]||"home",
+  frame:"【带货图文模板："+r[0]+"】\n标题句式："+r[8]+"\n图1 "+r[2]+"：先抛用户痛点，大字标题直说困扰，商品局部出镜。\n图2 "+r[3]+"：真实场景展示使用过程，商品为视觉焦点。\n图3 "+r[4]+"：给出下单理由，参数/细节/对比讲清，不夸大功效。\n场景："+r[7]+"。后续图重复「展示—理由」节奏，最后一张放购买引导。"
+}));
 /*DATA_END*/
 
 /*PURE_START*/
@@ -920,7 +1014,8 @@ const state={
   styleId:"cream", customStyles:[], recommended:[],
   plan:[], results:[], /* result:{id,planIdx,type,title,sub,tags,canvas,dataUrl,engine,note,overrides} */
   batch:[], generating:false, cancelFlag:false, batchCancel:false,
-  analysis:null, editIdx:-1, scheduleTimer:null
+  analysis:null, editIdx:-1, scheduleTimer:null,
+  socialTplId:null, tplCat:"全部模板", tplSearch:"", socialView:"templates"
 };
 let RENDER_FLAGS={hideProduct:false,hideText:false,transparentBg:false};
 function setBrief(txt){$("pBrief").value=txt;$("pMain").value=txt}
@@ -1375,6 +1470,9 @@ plan.push({type,title:t.title,sub:t.sub,tags:pts.slice(i,i+3).join("，"),layout
 prompt:buildPrompt(type,f,style,cat,platform)+(layout?("\n卖点图版式参考："+layout.name+"（标题位置 "+layout.titlePos+"，窗格 "+layout.windowShape+"×"+layout.windowCount+"，装饰 "+layout.decor+"）。"):"")});
 }
 }
+const tpl=(state.mode==="social"&&state.socialTplId)?SOCIAL_TEMPLATES.find(t=>t.id===state.socialTplId):null;
+if(tpl)plan.forEach((pp,i)=>{const seg=tpl.flow[i%3];pp.title=seg;pp.sub=tpl.hook;
+pp.prompt+="\n带货图文模板「"+tpl.name+"」（"+tpl.cat+"）流程："+tpl.flow.join(" → ")+"；本张负责「"+seg+"」，场景："+tpl.scene+"，标题句式参考："+tpl.hook+"。卖点版式："+((findLayout(tpl.layoutId)||{}).name||"")+"。"});
 state.plan=plan;renderPlan();
 if(!silent)toast(`套图计划已生成：共 ${plan.length} 张，每张标题与提示词可编辑`);
 return plan;
@@ -2024,7 +2122,7 @@ async function runGenerate(){
   const f=fields();
   try{
     const results=await generateSet(f,state.plan,engine,setGenProgress);
-    state.results=results;renderResults();saveHistory(f,results);
+    state.results=results;if(state.mode==="social")state.socialView="results";renderResults();saveHistory(f,results);
     const fb=results.filter(r=>r.engine==="fallback").length;
     $("genStatus").textContent=state.cancelFlag
       ?`已取消，保留已生成的 ${results.length} 张`
@@ -2037,8 +2135,12 @@ async function runGenerate(){
 }
 function renderResults(){
   const has=state.results.length>0;
-  $("resultsEmpty").hidden=has;
-  $("resultsToolbar").hidden=!has;
+  const showLib=state.mode==="social"&&state.socialView!=="results";
+  $("resultsEmpty").hidden=showLib?false:has;
+  $("resultsToolbar").hidden=showLib?true:!has;
+  $("results").hidden=showLib;
+  const back=$("btnBackTpl");if(back)back.hidden=!(state.mode==="social"&&has&&!showLib);
+  const vr=$("btnTplResults");if(vr)vr.hidden=!has;
   $("resultCount").textContent=has?`共 ${state.results.length} 张套图`:"还没有生成结果";
   $("results").innerHTML=state.results.map((r,i)=>{
     const mod=MODULES.find(m=>m.id===r.type);
@@ -2614,6 +2716,178 @@ function renderSellingLayout(ctx,W,H,planItem,ctxData,ov,style,L){
 function usage(){try{return JSON.parse(localStorage.getItem("taotu-usage")||'{"images":0,"apiCalls":0,"sets":0}')}catch(e){return{images:0,apiCalls:0,sets:0}}}
 function bumpUsage(k,n){const u=usage();u[k]=(u[k]||0)+(n||1);localStorage.setItem("taotu-usage",JSON.stringify(u))}
 
+
+/* ---------- 带货图文模板库卡片墙 ---------- */
+const tplThumbCache=new Map();
+let tplIO=null;
+function tplInk(tpl){return luminance(tpl.palette[0])<0.35?"#f5ead2":"#22304a"}
+function drawTplShape(ctx,shape,cx,cy,s,fill,accent){
+  ctx.save();ctx.translate(cx,cy);ctx.fillStyle=fill;ctx.strokeStyle=fill;
+  const u=s/100;
+  const ell=(x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x*u,y*u,rx*u,ry*u,0,0,7);ctx.fill()};
+  const rect=(x,y,w,h,r)=>{rr(ctx,x*u,y*u,w*u,h*u,(r||4)*u);ctx.fill()};
+  if(shape==="shirt"||shape==="glove"){
+    ctx.beginPath();ctx.moveTo(-16*u,-34*u);ctx.lineTo(-38*u,-18*u);ctx.lineTo(-28*u,2*u);ctx.lineTo(-20*u,-4*u);
+    ctx.lineTo(-20*u,36*u);ctx.lineTo(20*u,36*u);ctx.lineTo(20*u,-4*u);ctx.lineTo(28*u,2*u);ctx.lineTo(38*u,-18*u);
+    ctx.lineTo(16*u,-34*u);ctx.quadraticCurveTo(0,-24*u,-16*u,-34*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle=accent;rect(-20,24,40,7,3);
+  }else if(shape==="dress"){
+    ctx.beginPath();ctx.moveTo(-13*u,-38*u);ctx.lineTo(13*u,-38*u);ctx.lineTo(9*u,-6*u);
+    ctx.lineTo(30*u,38*u);ctx.quadraticCurveTo(0,28*u,-30*u,38*u);ctx.lineTo(-9*u,-6*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle=accent;rect(-10,-10,20,6,3);
+  }else if(shape==="shoe"){
+    ctx.beginPath();ctx.moveTo(-40*u,22*u);ctx.lineTo(-40*u,-6*u);ctx.quadraticCurveTo(-18*u,-8*u,-6*u,4*u);
+    ctx.quadraticCurveTo(16*u,14*u,40*u,16*u);ctx.lineTo(40*u,22*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#ffffff";rect(-42,22,84,9,4);
+    ctx.strokeStyle=accent;ctx.lineWidth=3*u;ctx.beginPath();ctx.moveTo(-30*u,-2*u);ctx.lineTo(-12*u,8*u);ctx.stroke();
+  }else if(shape==="bag"){
+    rect(-32,-14,64,50,9);ctx.lineWidth=6*u;ctx.strokeStyle=fill;
+    ctx.beginPath();ctx.arc(0,-14*u,20*u,Math.PI,0);ctx.stroke();
+    ctx.fillStyle=accent;ell(0,8,7,7);
+  }else if(shape==="dumbbell"){
+    rect(-42,-22,14,44,4);rect(-26,-30,12,60,4);rect(14,-30,12,60,4);rect(28,-22,14,44,4);
+    ctx.fillStyle=accent;rect(-14,-6,28,12,5);
+  }else if(shape==="tent"){
+    ctx.beginPath();ctx.moveTo(0,-40*u);ctx.lineTo(44*u,34*u);ctx.lineTo(-44*u,34*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(0,-12*u);ctx.lineTo(17*u,34*u);ctx.lineTo(-17*u,34*u);ctx.closePath();ctx.fill();
+  }else if(shape==="helmet"||shape==="earbuds"){
+    ctx.beginPath();ctx.arc(0,8*u,38*u,Math.PI,0);ctx.lineTo(38*u,20*u);ctx.lineTo(-38*u,20*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle=accent;rect(-38,20,76,8,4);ell(-14,-16,9,6);
+  }else if(shape==="chair"){
+    rect(-30,-42,60,52,12);rect(-34,8,68,16,7);
+    ctx.fillStyle=accent;rect(-4,24,8,20,3);rect(-26,42,52,6,3);
+  }else if(shape==="lamp"){
+    ctx.beginPath();ctx.moveTo(-24*u,-38*u);ctx.lineTo(24*u,-38*u);ctx.lineTo(34*u,-4*u);ctx.lineTo(-34*u,-4*u);ctx.closePath();ctx.fill();
+    ctx.fillStyle=accent;rect(-3,-4,6,38,3);rect(-20,34,40,7,3);
+    ctx.globalAlpha=.35;ell(0,8,30,16);ctx.globalAlpha=1;
+  }else if(shape==="bed"){
+    rect(-44,-6,88,26,7);rect(-44,-30,16,50,6);
+    ctx.fillStyle="#ffffff";rect(-24,-24,30,16,7);
+    ctx.fillStyle=accent;rect(-44,8,88,12,5);
+  }else if(shape==="phone"){
+    rect(-22,-42,44,84,9);ctx.fillStyle="#ffffff";rect(-17,-34,34,62,5);
+    ctx.fillStyle=accent;ell(0,35,4,4);rect(-11,-28,22,5,2);
+  }else if(shape==="bottle"||shape==="lipstick"||shape==="brush"||shape==="cup"||shape==="jar"){
+    if(shape==="jar"){rect(-30,-18,60,52,12);ctx.fillStyle=accent;rect(-32,-32,64,16,7);ell(0,8,13,13)}
+    else if(shape==="cup"){ctx.beginPath();ctx.moveTo(-26*u,-30*u);ctx.lineTo(26*u,-30*u);ctx.lineTo(19*u,38*u);ctx.lineTo(-19*u,38*u);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=accent;ctx.lineWidth=5*u;ctx.beginPath();ctx.moveTo(6*u,-44*u);ctx.lineTo(14*u,-16*u);ctx.stroke()}
+    else{rect(-17,-8,34,48,8);ctx.fillStyle=accent;rect(-10,-34,20,26,5);
+      ctx.fillStyle="#ffffff";rect(-12,8,24,18,4)}
+  }else{ /* box/cabinet/appliance/speaker/device/tool 通用电器盒体 */
+    rect(-34,-36,68,74,10);
+    ctx.fillStyle="#ffffff";ell(0,-6,19,19);
+    ctx.fillStyle=accent;ell(0,-6,10,10);rect(-22,24,44,6,3);rect(18,-30,9,9,3);
+  }
+  ctx.restore();
+}
+function drawTplThumb(cv,tpl,seg){
+  const key=tpl.id+"|"+seg;
+  if(tplThumbCache.has(key)){const img=new Image();img.onload=()=>cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);img.src=tplThumbCache.get(key);return}
+  const W=cv.width,H=cv.height,ctx=cv.getContext("2d");
+  const bg=tpl.palette[0],accent=tpl.palette[1],ink=tplInk(tpl);
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,seg===1?mixColor(bg,accent,.16):bg);
+  grad.addColorStop(1,seg===2?mixColor(bg,accent,.30):mixColor(bg,"#ffffff",luminance(bg)<0.35?0.06:0.35));
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  const L=findLayout(tpl.layoutId);
+  if(L&&L.decor==="diagonal"){ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,H*0.13);ctx.lineTo(0,H*0.24);ctx.closePath();ctx.fill()}
+  if(L&&L.decor==="wave"){ctx.fillStyle=mixColor(accent,"#ffffff",.35);ctx.beginPath();ctx.moveTo(0,H*0.84);
+    ctx.quadraticCurveTo(W*0.3,H*0.72,W*0.55,H*0.84);ctx.quadraticCurveTo(W*0.8,H*0.95,W,H*0.84);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
+  if(L&&L.decor==="grid"){ctx.strokeStyle=mixColor(accent,"#ffffff",.55);ctx.lineWidth=1;
+    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(W*i/4,0);ctx.lineTo(W*i/4,H);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke()}}
+  ctx.fillStyle=mixColor(accent,"#ffffff",.55);
+  ctx.beginPath();ctx.arc(seg===0?W*0.86:W*0.14,H*0.16,26,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(seg===1?W*0.88:W*0.12,H*0.78,18,0,7);ctx.fill();
+  /* 流程角标 */
+  ctx.fillStyle=accent;rr(ctx,10,10,44,20,10);ctx.fill();
+  ctx.fillStyle="#ffffff";ctx.font="700 11px "+FONT;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("图"+(seg+1),32,20.5);
+  /* 标题字（流程段） */
+  const title=tpl.flow[seg];
+  ctx.fillStyle=ink;ctx.textAlign="left";ctx.textBaseline="top";
+  const tSize=title.length>7?17:20;
+  ctx.font="800 "+tSize+"px "+FONT;
+  const lines=[];let cur="";
+  for(const ch of title){if(ctx.measureText(cur+ch).width>W-24&&cur){lines.push(cur);cur=ch}else cur+=ch}
+  if(cur)lines.push(cur);
+  lines.slice(0,2).forEach((ln,i)=>ctx.fillText(ln,12,40+i*(tSize+4)));
+  ctx.font="500 10.5px "+FONT;ctx.fillStyle=mixColor(ink,bg,.35);
+  ctx.fillText(tpl.name,12,40+Math.min(lines.length,2)*(tSize+4)+2);
+  /* 商品剪影：三段位置/大小不同 */
+  const pos=seg===0?[W*0.62,H*0.72,92]:seg===1?[W*0.5,H*0.66,128]:[W*0.36,H*0.68,104];
+  ctx.fillStyle="rgba(0,0,0,.10)";ctx.beginPath();ctx.ellipse(pos[0],pos[1]+pos[2]*0.42,pos[2]*0.42,9,0,0,7);ctx.fill();
+  drawTplShape(ctx,tpl.shape,pos[0],pos[1],pos[2],mixColor(accent,ink,.18),accent);
+  if(seg===2){ /* 下单理由清单 */
+    ctx.font="700 11px "+FONT;
+    ["理由一","理由二","理由三"].forEach((t,i)=>{
+      const y=H*0.52+i*24;
+      ctx.fillStyle=accent;ctx.beginPath();ctx.arc(W*0.66,y+6,7,0,7);ctx.fill();
+      ctx.fillStyle="#ffffff";ctx.textAlign="center";ctx.fillText("✓",W*0.66,y+1);
+      ctx.fillStyle=ink;ctx.textAlign="left";ctx.fillText(t,W*0.66+12,y);
+    });
+  }
+  if(seg===0){ctx.fillStyle=accent;rr(ctx,12,H-34,86,22,11);ctx.fill();
+    ctx.fillStyle="#ffffff";ctx.font="700 11px "+FONT;ctx.textAlign="center";ctx.fillText("先看痛点",55,H-29)}
+  tplThumbCache.set(key,cv.toDataURL("image/png"));
+}
+function renderTplLib(){
+  const grid=$("tplGrid");if(!grid)return;
+  const cats=["全部模板"].concat(SOCIAL_TPL_CATS);
+  $("tplCats").innerHTML=cats.map(c=>
+    `<button class="tpl-cat ${state.tplCat===c?"on":""}" data-tplcat="${esc(c)}" role="tab" aria-selected="${state.tplCat===c}">${esc(c)}</button>`).join("");
+  $("tplCats").querySelectorAll("[data-tplcat]").forEach(b=>b.onclick=()=>{
+    state.tplCat=b.dataset.tplcat;renderTplLib()});
+  const q=(state.tplSearch||"").trim();
+  const list=SOCIAL_TEMPLATES.filter(t=>
+    (state.tplCat==="全部模板"||t.cat===state.tplCat)&&
+    (!q||t.name.includes(q)||t.cat.includes(q)||t.flow.join("").includes(q)));
+  const sel=SOCIAL_TEMPLATES.find(t=>t.id===state.socialTplId);
+  $("tplCount").textContent="共 "+list.length+" 个模板"+(sel?" · 已选「"+sel.name+"」":" · 点一张卡套用");
+  $("tplEmpty").hidden=list.length>0;
+  grid.innerHTML=list.map(t=>`
+    <button class="tpl-card ${t.id===state.socialTplId?"on":""}" data-tpl="${t.id}" aria-pressed="${t.id===state.socialTplId}">
+      <span class="check">✓</span>
+      <span class="tpl-shots">${[0,1,2].map(seg=>`<canvas width="180" height="240" data-tplthumb="${t.id}|${seg}" aria-label="${esc(t.name)} ${esc(t.flow[seg])}"></canvas>`).join("")}</span>
+      <span class="tpl-name" style="display:block">${esc(t.name)}</span>
+      <span class="tpl-flow">${esc(t.flow.join(" → "))}</span>
+      <span class="tpl-meta"><span>${esc(t.cat)}</span><span>${esc((STYLES.find(x=>x.id===t.styleId)||{}).name||"")}</span><span>${esc((findLayout(t.layoutId)||{}).name||"")}</span></span>
+    </button>`).join("");
+  grid.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>applySocialTemplate(b.dataset.tpl));
+  const canvases=[...grid.querySelectorAll("[data-tplthumb]")];
+  const draw=cv=>{const[id,seg]=cv.dataset.tplthumb.split("|");
+    const t=SOCIAL_TEMPLATES.find(x=>x.id===id);if(t)drawTplThumb(cv,t,+seg)};
+  if("IntersectionObserver" in window){
+    if(tplIO)tplIO.disconnect();
+    tplIO=new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.isIntersecting){draw(e.target);tplIO.unobserve(e.target)}}),{rootMargin:"240px"});
+    canvases.forEach(cv=>tplIO.observe(cv));
+  }else canvases.forEach(draw);
+  const search=$("tplSearch");
+  if(search&&!search._bound){search._bound=true;
+    search.oninput=()=>{state.tplSearch=search.value;renderTplLib();
+      const el=$("tplSearch");el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+}
+function applySocialTemplate(id){
+  const tpl=SOCIAL_TEMPLATES.find(t=>t.id===id);if(!tpl)return;
+  state.socialTplId=id;
+  state.styleId=tpl.styleId;renderStyles();
+  state.selectedLayouts=[tpl.layoutId];renderSelectedLayouts();
+  if($("pCategory").value!==tpl.categoryId){$("pCategory").value=tpl.categoryId;renderLexTabs("类目词")}
+  const sceneEl=$("pScene");
+  if(!sceneEl.value.trim())sceneEl.value=tpl.scene;
+  else if(!sceneEl.value.includes(tpl.scene.split("、")[0]))sceneEl.value=sceneEl.value.trim()+"、"+tpl.scene;
+  const cur=$("pMain").value.trim();let briefMsg;
+  if(!cur){setBrief(tpl.frame);briefMsg="文案框架已填入卖点框"}
+  else if(cur.includes("带货图文模板："+tpl.name)){briefMsg="卖点框已有该模板框架，未重复填"}
+  else{setBrief(cur+"\n\n"+tpl.frame);briefMsg="文案框架已追加到卖点框（未覆盖原内容）"}
+  document.querySelectorAll("[data-genmode]").forEach(x=>x.classList.toggle("on",x.dataset.genmode==="template"));
+  const localRadio=document.querySelector('input[name=engine][value=local]');
+  if(localRadio)localRadio.checked=true;
+  state.planEdited=false;buildPlan(true);updateGenerateBtn();renderTplLib();saveConfig();
+  toast("已套用模板「"+tpl.name+"」："+briefMsg+"，生成将按「"+tpl.flow.join(" → ")+"」出图",4200);
+}
+
 /* ---------- 左导航六模式（同一引擎不同预设） ---------- */
 const MODES={
   product:{name:"商品套图",desc:"标准电商套图：白底、卖点、场景、细节一整套",
@@ -2650,7 +2924,10 @@ function setMode(mode,keep){
   $("restoreScenes").hidden=mode!=="restore";
   $("socialBlock").hidden=mode!=="social";
   $("socialCopyCard").hidden=mode!=="social";
-  $("socialTemplates").hidden=mode!=="social";
+  $("socialLib").hidden=mode!=="social";
+  $("heroCard").hidden=mode==="social";
+  $("resultsEmpty").classList.toggle("wide",mode==="social");
+  if(mode==="social")state.socialView="templates";
   const btn=$("btnModeAction");
   if(mode==="aplus"){btn.hidden=false;btn.textContent="拼 A+ 详情长图并下载"}
   else if(mode==="restore"){btn.hidden=false;btn.textContent="导出精修白底图"}
@@ -2676,6 +2953,8 @@ function setMode(mode,keep){
   }
   state.planEdited=false;
   renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();
+  if(mode==="social")renderTplLib();
+  renderResults();
   if(!keep)saveConfig();
 }
 async function modeAction(){
@@ -2716,7 +2995,7 @@ function saveConfig(){
   saveTimer=setTimeout(()=>{
     try{localStorage.setItem("taotu-config",JSON.stringify({
       fields:fields(),mainCounts,otherCounts,selectedLayouts:state.selectedLayouts||[],
-      styleId:state.styleId,mode:state.mode||"product"}))}catch(e){}
+      styleId:state.styleId,mode:state.mode||"product",socialTplId:state.socialTplId||null}))}catch(e){}
   },300);
 }
 function loadConfig(){
@@ -2727,6 +3006,7 @@ function loadConfig(){
     if(c.otherCounts!==undefined)otherCounts=c.otherCounts;
     state.selectedLayouts=c.selectedLayouts||[];
     if(c.styleId)state.styleId=c.styleId;
+    if(c.socialTplId)state.socialTplId=c.socialTplId;
     applyFields(c.fields);
     return true;
   }catch(e){return false}
@@ -3066,8 +3346,18 @@ http.createServer((req,res)=>{
     document.querySelectorAll("[data-genmode]").forEach(x=>x.classList.toggle("on",x===b));
     const v=b.dataset.genmode==="template"?"local":"auto";
     document.querySelector(`input[name=engine][value=${v}]`).checked=true;
-    updateGenerateBtn();
-    toast(b.dataset.genmode==="template"?"模板生成：套用模板风格本地出图":"AI智能生成")});
+    if(b.dataset.genmode==="ai"&&state.socialTplId){
+      state.socialTplId=null;renderTplLib();state.planEdited=false;buildPlan(true);saveConfig();
+      toast("AI智能生成：已解除模板绑定");
+    }else if(b.dataset.genmode==="template"&&!state.socialTplId){
+      toast("模板生成：从右侧模板库选一张卡套用");
+    }else{
+      const t=SOCIAL_TEMPLATES.find(x=>x.id===state.socialTplId);
+      toast(b.dataset.genmode==="template"?("模板生成：已套用「"+(t?t.name:"")+"」本地出图"):"AI智能生成");
+    }
+    updateGenerateBtn()});
+  $("btnBackTpl").onclick=()=>{state.socialView="templates";renderTplLib();renderResults()};
+  $("btnTplResults").onclick=()=>{state.socialView="results";renderResults()};
   $("socialCopyToggle").onchange=()=>{
     $("copyToggle").checked=$("socialCopyToggle").checked;updateGenerateBtn()};
   document.querySelectorAll("[data-layoutcat]").forEach(b=>b.onclick=()=>{
@@ -3122,16 +3412,9 @@ function initHero(){
     return cv.toDataURL("image/png")};
   $("heroImg1").src=mk(0);$("heroImg2").src=mk(1);$("heroImg3").src=mk(2);
   $("heroImg4").src=mk(2,true);$("heroImg5").src=mk(1,true);
-  $("socialTemplates").innerHTML=STYLES.map(s=>
-    `<button class="chip ${s.id===state.styleId?"on":""}" data-template="${s.id}">${esc(s.name)}</button>`).join("");
-  $("socialTemplates").querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
-    state.styleId=b.dataset.template;renderStyles();initHeroTemplates();
-    toast("已选模板风格："+currentStyle().name,1500)});
+  renderTplLib();
 }
-function initHeroTemplates(){
-  document.querySelectorAll("[data-template]").forEach(b=>
-    b.classList.toggle("on",b.dataset.template===state.styleId));
-}
+function initHeroTemplates(){renderTplLib()}
 function init(){
   initSelects();
   initHero();

@@ -99,6 +99,7 @@ check('history modal has records', await evaluate('document.querySelectorAll("#h
   String(await evaluate('document.querySelectorAll("#historyList > *").length')));
 
 // Mode switching aligns with original defaults/labels
+await evaluate('document.querySelector("[data-close=editModal]")?.click()'); await sleep(300);
 await evaluate('document.querySelector("[data-mode=aplus]").click()'); await sleep(400);
 check('aplus defaults amazon/US/en + label', await evaluate('[$("platform").value,$("country").value,$("language").value].join("/")') === 'amazon/美国/en'
   && await evaluate('$("btnGenerate").textContent.includes("一键生成A+详情与商品上架文案（7张）")')
@@ -113,6 +114,45 @@ await evaluate('document.querySelector("[data-mode=social]").click()'); await sl
 check('social tiktok/US/en/3:4 + label', await evaluate('[$("platform").value,$("country").value,$("language").value,$("ratio").value].join("/")') === 'tiktok/美国/en/3:4'
   && await evaluate('$("btnGenerate").textContent') === '生成带货图文'
   && await evaluate('!$("socialBlock").hidden && !$("socialCopyCard").hidden'));
+// 带货图文模板库卡片墙
+await sleep(900);
+check('template wall cards >= 44', await evaluate('document.querySelectorAll("#tplGrid .tpl-card").length') >= 44,
+  String(await evaluate('document.querySelectorAll("#tplGrid .tpl-card").length')));
+check('template category tabs = 12', await evaluate('document.querySelectorAll("[data-tplcat]").length') === 12,
+  await evaluate('[...document.querySelectorAll("[data-tplcat]")].map(b=>b.textContent).join("/")'));
+check('template wall visible, hero card hidden', await evaluate('!$("socialLib").hidden && $("heroCard").hidden && !$("resultsEmpty").hidden'));
+check('template previews rendered (canvas painted)', await evaluate('(()=>{const c=document.querySelector("[data-tplthumb]");if(!c)return false;const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let nz=0;for(let i=0;i<d.length;i+=401)if(d[i]||d[i+1]||d[i+2])nz++;return nz>20})()'));
+await evaluate('document.querySelectorAll(".modal-back.open").forEach(m=>m.classList.remove("open"));document.querySelector(".results-wrap").scrollTop=0'); await sleep(700);
+const shotTpl = await S('Page.captureScreenshot', { format: 'png' });
+writeFileSync(join(here, 'qa-templates.png'), Buffer.from(shotTpl.data, 'base64'));
+await evaluate("document.querySelector('[data-tplcat=\"女装\"]').click()"); await sleep(500);
+check('category filter narrows to 4 女装 cards', await evaluate('document.querySelectorAll("#tplGrid .tpl-card").length') === 4
+  && await evaluate('document.querySelector("#tplGrid .tpl-card .tpl-name").textContent') === '显瘦通勤穿搭',
+  await evaluate('document.querySelectorAll("#tplGrid .tpl-card").length + " " + document.querySelector("#tplGrid .tpl-card .tpl-name").textContent'));
+await evaluate('document.querySelector("#tplGrid .tpl-card").click()'); await sleep(600);
+check('click template selects + switches to template genmode', await evaluate('document.querySelector("#tplGrid .tpl-card").classList.contains("on")')
+  && await evaluate('document.querySelector("[data-genmode=template]").classList.contains("on")')
+  && await evaluate('!!state.socialTplId'));
+check('template frame filled into brief box', await evaluate('$("pMain").value.includes("带货图文模板：显瘦通勤穿搭")'));
+check('template style/layout applied + plan titles follow flow', await evaluate('state.styleId') === 'cream'
+  && await evaluate('state.selectedLayouts[0]') === 'layout-2'
+  && await evaluate('state.plan[0].title') === '久坐显胯宽',
+  await evaluate('state.styleId + "/" + state.selectedLayouts[0] + "/" + state.plan.map(p=>p.title).join(",")'));
+await evaluate('document.querySelector("[data-genmode=ai]").click()'); await sleep(400);
+check('AI genmode clears template binding', await evaluate('state.socialTplId === null && !document.querySelector("#tplGrid .tpl-card.on")'));
+await evaluate("document.querySelector('[data-tplcat=\"全部模板\"]').click()"); await sleep(400);
+check('back to all templates >= 44', await evaluate('document.querySelectorAll("#tplGrid .tpl-card").length') >= 44);
+await evaluate('document.querySelector("#tplGrid .tpl-card").click()'); await sleep(400);
+await evaluate('$("btnGenerate").click()');
+for (let i = 0; i < 60; i++) { await sleep(500);
+  if (await evaluate('state.socialView') === 'results' && await evaluate('document.querySelectorAll(".result-card").length') >= 6) break; }
+check('social generate shows results + back-to-templates entry', await evaluate('state.socialView') === 'results'
+  && await evaluate('!$("btnBackTpl").hidden && $("socialLib").offsetParent === null || $("resultsEmpty").hidden')
+  && await evaluate('state.results[0].title') === '不会搭显邋遢',
+  await evaluate('state.results.map(r=>r.title).join(",")'));
+await evaluate('$("btnBackTpl").click()'); await sleep(500);
+check('back to template library wall', await evaluate('state.socialView') === 'templates' && !await evaluate('$("resultsEmpty").hidden')
+  && await evaluate('document.querySelectorAll("#tplGrid .tpl-card").length') >= 44);
 await evaluate('document.querySelector("[data-mode=restore]").click()'); await sleep(400);
 check('restore scenes visible', await evaluate('!$("restoreScenes").hidden && document.querySelectorAll("[data-scene]").length') === 5);
 await evaluate('document.querySelector("[data-mode=replica]").click()'); await sleep(400);

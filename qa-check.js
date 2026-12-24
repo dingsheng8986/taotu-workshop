@@ -19,6 +19,7 @@ const ctx = {};
 new Function("ctx", dataSrc + "\n" + pureSrc +
   "\nctx.PLATFORMS=PLATFORMS;ctx.COUNTRIES=COUNTRIES;ctx.LANGUAGES=LANGUAGES;ctx.RATIOS=RATIOS;" +
   "ctx.CATEGORIES=CATEGORIES;ctx.LEXICON=LEXICON;ctx.STYLES=STYLES;ctx.MODULES=MODULES;ctx.I18N=I18N;" +
+  "ctx.SOCIAL_TEMPLATES=SOCIAL_TEMPLATES;ctx.SOCIAL_TPL_CATS=SOCIAL_TPL_CATS;" +
   "ctx.crc32=crc32;ctx.zipStore=zipStore;ctx.smartAllocation=smartAllocation;ctx.canvasSize=canvasSize;" +
   "ctx.splitList=splitList;ctx.mixColor=mixColor;")(ctx);
 const LAYOUT_NAMES = eval(layoutSrc);
@@ -52,6 +53,26 @@ check("每模块有中英文提示词模板", ctx.MODULES.every(m => m.zh && m.e
 check("卖点版式 = 70", LAYOUT_NAMES.length === 70, LAYOUT_NAMES.length + " 个");
 check("版式名无重复", new Set(LAYOUT_NAMES).size === 70);
 check("I18N 覆盖 >= 14 语言", Object.keys(ctx.I18N).length >= 14, Object.keys(ctx.I18N).length + " 种");
+
+console.log("== 带货图文模板库 ==");
+const ORIG_TPL_CATS = ["男装","女装","运动服饰","鞋包/配饰","运动器械/户外装备","家具/家装","日用/家纺","五金/工具/汽摩","3C数码/家电","美妆/个护","健康/保健"];
+check("模板分类与原版一致（11类顺序）", JSON.stringify(ctx.SOCIAL_TPL_CATS) === JSON.stringify(ORIG_TPL_CATS),
+  ctx.SOCIAL_TPL_CATS.length + " 类");
+check("模板总数 >= 44", ctx.SOCIAL_TEMPLATES.length >= 44, ctx.SOCIAL_TEMPLATES.length + " 个");
+check("每类模板 >= 4", ORIG_TPL_CATS.every(c =>
+  ctx.SOCIAL_TEMPLATES.filter(t => t.cat === c).length >= 4),
+  ORIG_TPL_CATS.map(c => c + ":" + ctx.SOCIAL_TEMPLATES.filter(t => t.cat === c).length).join(" "));
+check("模板名无重复", new Set(ctx.SOCIAL_TEMPLATES.map(t => t.name)).size === ctx.SOCIAL_TEMPLATES.length);
+check("每模板字段完整（流程三段/风格/版式/场景/句式/配色/框架）", ctx.SOCIAL_TEMPLATES.every(t =>
+  t.name && t.cat && t.flow.length === 3 && t.flow.every(x => x.length >= 3) &&
+  t.scene && t.hook && t.palette.length === 2 && t.frame.includes(t.name) && t.shape));
+check("模板风格均为现有12种", ctx.SOCIAL_TEMPLATES.every(t => ctx.STYLES.some(x => x.id === t.styleId)));
+check("模板版式均为现有70种", ctx.SOCIAL_TEMPLATES.every(t => {
+  const n = Number(String(t.layoutId).replace("layout-", ""));
+  return n >= 1 && n <= LAYOUT_NAMES.length; }));
+check("模板墙结构存在（分类/网格/搜索/返回入口）",
+  html.includes('id="tplCats"') && html.includes('id="tplGrid"') &&
+  html.includes('id="tplSearch"') && html.includes("返回模板库") && html.includes("全部模板"));
 
 console.log("== 纯函数 ==");
 check("CRC32 已知向量 123456789", ctx.crc32(new TextEncoder().encode("123456789")) === 0xCBF43926);
