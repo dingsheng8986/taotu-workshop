@@ -249,7 +249,7 @@ input[type=range]{accent-color:var(--blue);width:100%}
 .result-card .engine.fallback{color:var(--warn);border-color:var(--warn)}
 .result-card .body{padding:11px 13px}
 .result-card .title{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.result-card .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-card .sub{font-size:12px;color:var(--muted);line-height:1.55;word-break:break-all;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .result-card .ops{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
 .result-card .pick{position:absolute;bottom:8px;left:8px;width:20px;height:20px;accent-color:var(--blue);cursor:pointer}
 .empty{text-align:center}
@@ -1346,6 +1346,103 @@ function buildPrompt(type,f,style,cat,platform,title,index){
     "参考图锁定（分层）：只锁定商品本身的外形、颜色、材质与结构，与参考图保持完全一致、不要变形；背景、场景、道具、光线必须按本张要求重新生成，不要复制参考图的背景。不要乱码文字，不要水印，不要竞品 Logo。",
     `English: ${en}.${transparentEn} Style: ${stylePromptEn}. Keep only the product itself identical to the reference image (shape, color, material, structure); replace the background and scene as described above, do not copy the reference background.`
   ].filter(Boolean).join("\n");
+}
+
+/* 图片 API 尺寸：按比例+分辨率档（长边 1024/2048/4096），宽高取 8 的倍数 */
+function apiImageSize(ratio,longEdge){
+  const m=String(ratio||"1:1").match(/^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/);
+  const rw=m?+m[1]:1, rh=m?+m[2]:1;
+  const L=Number(longEdge)>=4096?4096:Number(longEdge)>=2048?2048:1024;
+  const r8=v=>Math.max(64,Math.round(v/8)*8);
+  let w,h;
+  if(rw>=rh){w=L;h=r8(L*rh/rw)}else{h=L;w=r8(L*rw/rh)}
+  return w+"x"+h;
+}
+/* 图片 API 响应健壮解析：JSON / SSE / HTML 里抠图，抠不到时报错带状态与扣费提醒。
+   返回 {kind:"b64"|"url", value}；b64 为裸 base64（不含 data: 前缀）。 */
+function findImageInObject(obj,depth){
+  if(!obj||depth>6)return null;
+  if(typeof obj==="string"){
+    const dm=obj.match(/^data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=\s]+)$/i);
+    if(dm)return{kind:"b64",value:dm[1].replace(/\s/g,"")};
+    if(/^https?:\/\/[^\s"'<>]+\.(png|jpe?g|webp)(\?[^\s"'<>]*)?$/i.test(obj))return{kind:"url",value:obj};
+    return null;
+  }
+  if(Array.isArray(obj)){
+    for(const it of obj){const r=findImageInObject(it,depth+1);if(r)return r}
+    return null;
+  }
+  if(typeof obj==="object"){
+    for(const k of ["b64_json","base64","image_base64","b64"]){
+      const v=obj[k];
+      if(typeof v==="string"&&v.length>100){
+        const dm=v.match(/^data:image\/[a-z0-9.+-]+;base64,([\s\S]+)$/i);
+        return{kind:"b64",value:(dm?dm[1]:v).replace(/\s/g,"")};
+      }
+    }
+    for(const k of ["url","image_url","output_url","imageUrl","src"]){
+      const v=obj[k];
+      if(typeof v==="string"&&v){
+        const r=findImageInObject(v,depth+1);if(r)return r;
+        if(/^https?:\/\//i.test(v))return{kind:"url",value:v};
+      }
+      if(v&&typeof v==="object"){const r=findImageInObject(v,depth+1);if(r)return r}
+    }
+    for(const k of ["data","result","output","images","image","choices","content"]){
+      if(k in obj){const r=findImageInObject(obj[k],depth+1);if(r)return r}
+    }
+    for(const k of Object.keys(obj)){
+      if(["data","result","output","images","image","choices","content"].includes(k))continue;
+      const r=findImageInObject(obj[k],depth+1);if(r)return r;
+    }
+  }
+  return null;
+}
+async function parseImageResponse(res){
+  const status=res&&res.status!=null?res.status:"?";
+  let ct="";
+  try{ct=(res.headers&&res.headers.get&&res.headers.get("content-type"))||""}catch(e){}
+  const text=await res.text();
+  const t=String(text||"");
+  /* ① 标准 JSON */
+  try{
+    const j=JSON.parse(t.trim());
+    const r=findImageInObject(j,0);
+    if(r)return r;
+    const em=(j&&(j.error&&(j.error.message||j.error)))||(j&&j.message);
+    if(em&&!(res&&res.ok))throw new Error("__API_ERR__"+String(em).slice(0,160));
+  }catch(e){
+    if(e&&String(e.message).startsWith("__API_ERR__"))
+      throw new Error("图片 API 返回 "+status+"："+e.message.slice(11)+"（Content-Type: "+(ct||"未知")+"）");
+  }
+  /* ② SSE：data: 行逐行 JSON，取最后一个含图的结果 */
+  if(/(^|\n)\s*data:/.test(t)){
+    let found=null;
+    for(const line of t.split(/\r?\n/)){
+      const m=line.match(/^\s*data:\s*(.+)$/);
+      if(!m||m[1].trim()==="[DONE]")continue;
+      try{const r=findImageInObject(JSON.parse(m[1]),0);if(r)found=r}catch(e){}
+    }
+    if(found)return found;
+  }
+  /* ③ HTML/任意文本：提取图片 URL 或长 base64 */
+  const dm=t.match(/data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=]{1000,})/i);
+  if(dm)return{kind:"b64",value:dm[1]};
+  const urls=(t.replace(/\\\//g,"/").match(/https?:\/\/[^\s"'<>()\\]+?\.(?:png|jpe?g|webp)(?:\?[^\s"'<>()\\]*)?/gi)||[])
+    .map(u=>u.replace(/&amp;/g,"&"))
+    .filter(u=>!/(favicon|logo|icon|sprite|avatar|banner|badge)/i.test(u));
+  if(urls.length){
+    urls.sort((a,b)=>{
+      const score=u=>(/(output|result|generat|upload|image|img|cdn|storage|file)/i.test(u)?2:0)+Math.min(u.length,200)/200;
+      return score(b)-score(a);
+    });
+    return{kind:"url",value:urls[0]};
+  }
+  const bm=t.match(/[A-Za-z0-9+/]{10000,}={0,2}/);
+  if(bm)return{kind:"b64",value:bm[0]};
+  const head=t.replace(/\s+/g," ").trim().slice(0,120);
+  throw new Error("图片 API 响应无法解析（HTTP "+status+"，Content-Type: "+(ct||"未知")+"，响应开头："+(head||"空")+"）。"
+    +"服务商可能已生成并扣费，请先到服务商后台画廊/用量记录确认，勿直接整套重跑");
 }
 /*PURE_END*/
 
@@ -2531,6 +2628,7 @@ function downscaleDataUrl(img,maxSide,mime){
   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
   return cv.toDataURL(mime||"image/jpeg",.88);
 }
+let mengma4kWarned=false;
 async function aiGenerateImage(planItem,f){
   const a=getApiSettings();
   if(freeOnlyOf(a)&&modelCost(a.imgModel,a.imgBase)==="paid")
@@ -2538,18 +2636,26 @@ async function aiGenerateImage(planItem,f){
   bumpUsage("apiCalls",1);
   if(!a.imgBase||!a.imgKey)throw new Error("未配置图片 API（在 API 设置中填写）");
   const refs=state.images.slice(0,3).map(it=>downscaleDataUrl(it.img,1024));
-  const size=canvasSize(f.ratio,f.longEdge);
+  /* 尺寸按比例+分辨率档；MengMa（含本地代理）暂不支持4K，自动降2K并提示一次 */
+  let longEdge=Number(f.longEdge)||1024;
+  if(longEdge>=4096&&/127\.0\.0\.1|mengma/i.test(a.imgBase)){
+    longEdge=2048;
+    if(!mengma4kWarned){mengma4kWarned=true;toast("MengMa 暂不支持 4K，已自动降为 2K 生成（按 2K 档计费）",5000)}
+  }
+  const sizeStr=apiImageSize(f.ratio,longEdge);
+  const tier=longEdge>=4096?"4K":longEdge>=2048?"2K":"1K";
   let res;
   if(a.imgMode==="agnes"){
     res=await fetchWithTimeout(apiUrl(a.imgBase,"/images/generations"),{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+a.imgKey},
       body:JSON.stringify({model:a.imgModel||"agnes-image-2.5-flash",prompt:planItem.prompt,
-        size:"2K",ratio:f.ratio,
+        size:tier,ratio:f.ratio,
         extra_body:{image:refs,response_format:"b64_json"}})},180000);
   }else if(a.imgMode==="openai-edit"){
     const form=new FormData();
     form.append("model",a.imgModel||"gpt-image-1");form.append("prompt",planItem.prompt);
-    form.append("size",size.w>=size.h?"1536x1024":"1024x1536");
+    form.append("size",sizeStr);
+    form.append("response_format","url"); /* url 响应小，避开大 b64 经代理传输损坏 */
     for(const r of refs){
       const blob=new Blob([dataUrlToBytes(r)],{type:"image/jpeg"});
       form.append("image[]",blob,"product.jpg");
@@ -2560,19 +2666,19 @@ async function aiGenerateImage(planItem,f){
     res=await fetchWithTimeout(apiUrl(a.imgBase,"/images/generations"),{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+a.imgKey},
       body:JSON.stringify({model:a.imgModel||"gpt-image-1",prompt:planItem.prompt,
-        size:size.w>=size.h?"1536x1024":"1024x1536",response_format:"b64_json"})},180000);
+        size:sizeStr,response_format:"url"})},180000);
   }
-  if(!res.ok)throw new Error("图片 API 返回 "+res.status+"："+(await res.text()).slice(0,160));
-  const j=await res.json();
-  const d=j.data&&j.data[0];
-  if(!d)throw new Error("图片 API 响应无图片数据");
-  if(d.b64_json)return "data:image/png;base64,"+d.b64_json;
-  if(d.url){
-    try{const r2=await fetchWithTimeout(d.url,{},60000);const blob=await r2.blob();
-      return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)})}
-    catch(e){return d.url}
-  }
-  throw new Error("图片 API 未返回 b64_json 或 url");
+  const parsed=await parseImageResponse(res); /* JSON/SSE/HTML 均可抠图；失败抛错含状态与扣费提醒 */
+  if(parsed.kind==="b64")return "data:image/png;base64,"+parsed.value;
+  /* url：尝试转 dataURL（便于下载/ZIP），跨域失败则直接用 url 显示 */
+  try{
+    const r2=await fetchWithTimeout(parsed.value,{},60000);
+    if(!r2.ok)throw new Error("HTTP "+r2.status);
+    const blob=await r2.blob();
+    if(blob.type&&!blob.type.startsWith("image/"))throw new Error("非图片响应 "+blob.type);
+    return await new Promise((resolve,reject)=>{const fr=new FileReader();
+      fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)});
+  }catch(e){return parsed.value}
 }
 async function checkProxy(){
   const el=$("proxyStatus");if(!el)return false;
@@ -2692,7 +2798,7 @@ function renderResults(){
       <div class="body">
         <div class="meta"><span class="tag">${i+1}. ${mod.name}</span>${engineTag}</div>
         <div class="title">${esc(r.title||mod.name)}</div>
-        <div class="sub">${esc(r.note||r.sub||"")}</div>
+        <div class="sub" title="${esc(r.note||r.sub||"")}">${esc((r.note||r.sub||"").slice(0,220))}</div>
         <div class="ops">
           <button class="btn small" data-act="edit" data-i="${i}">编辑</button>
           <button class="btn small" data-act="regen" data-i="${i}">重生成</button>
