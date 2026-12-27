@@ -1876,7 +1876,7 @@ case "trust":return{title:"买得放心用得安心",sub:"品质保障 · 售后
 default:return{title:name,sub:""};
 }
 }
-function minPlanCount(){return ["fashion","social","restore"].includes(state.mode)?1:7}
+function minPlanCount(){return 1} /* 选几张生成几张：允许1-20张（带货图文张数步进单独限6-10），单张测试不必被迫跑满7张 */
 function buildPlan(silent){
 const f=fields(),cat=currentCategory(),platform=currentPlatform(),style=currentStyle(),pts=sellingPoints();
 const counts=updateStructTotal();
@@ -2753,9 +2753,9 @@ async function generateSet(f,plan,engine,onProgress){
 async function runGenerate(){
   if(state.generating)return;
   if(!state.images.length){toast("先上传商品图，或载入示例商品");$("dropzone").focus();return}
-  if(!state.planEdited)buildPlan(true);
-  if(!state.plan.length)buildPlan();
-  if(!state.plan.length)return;
+  const wantTotal=countsTotal(currentCounts());
+  if(!state.planEdited||state.plan.length!==wantTotal)buildPlan(true);
+  if(state.plan.length!==wantTotal){toast(`张数不一致：你选了 ${wantTotal} 张，计划 ${state.plan.length} 张，已停止生成避免多扣费，请刷新页面后重试`,6000);return}
   const engine=resolveEngine();
   if(engine==="ai"){const a=getApiSettings();
     if(!a.imgBase||!a.imgKey){toast("AI 模式需先在 API 设置中填写图片 Base URL 与 Key，已为你打开设置");openModal("apiModal");return}}
@@ -3792,7 +3792,7 @@ function updateGenerateBtn(){
     social:"生成带货图文"
   };
   btn.textContent=labels[mode]||labels.product;
-  btn.disabled=!state.images.length||state.generating;
+  btn.disabled=!state.images.length||state.generating||total<1||total>20;
   const eng=resolveEngine();
   $("engineHint").textContent=eng==="ai"?"当前引擎：AI 图片 API（失败单张回退本地）":"当前引擎：本地引擎（免费）";
   const cr=$("countRow");
