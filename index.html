@@ -457,9 +457,9 @@ body.social-mode .controls{width:410px}
     <div id="genSettingsExtra" hidden>
       <div class="set-full" id="longEdgeWrap">
         <select id="longEdge" aria-label="分辨率">
-          <option value="1024">分辨率：1K</option>
-          <option value="2048" selected>分辨率：2K（推荐）</option>
-          <option value="4096">分辨率：4K</option>
+          <option value="1024" selected>分辨率：1K（省钱，MengMa ¥1/张）</option>
+          <option value="2048">分辨率：2K（更清晰，MengMa ¥2/张）</option>
+          <option value="4096">分辨率：4K（MengMa 不支持，自动降2K）</option>
         </select>
       </div>
       <details class="fold">
@@ -3794,7 +3794,12 @@ function updateGenerateBtn(){
   btn.textContent=labels[mode]||labels.product;
   btn.disabled=!state.images.length||state.generating||total<1||total>20;
   const eng=resolveEngine();
-  $("engineHint").textContent=eng==="ai"?"当前引擎：AI 图片 API（失败单张回退本地）":"当前引擎：本地引擎（免费）";
+  let hint=eng==="ai"?"当前引擎：AI 图片 API（失败单张回退本地）":"当前引擎：本地引擎（免费）";
+  if(eng==="ai"){const a=getApiSettings();
+    if(/127\.0\.0\.1|mengma/i.test(a.imgBase||"")){
+      const per=Number($("longEdge").value)>=2048?2:1;
+      hint+=` · 预计消耗约 ¥${total*per}（${total}张×¥${per}，以 MengMa 账单为准）`}}
+  $("engineHint").textContent=hint;
   const cr=$("countRow");
   if(cr){cr.hidden=!["aplus","fashion","social"].includes(mode);$("countOut").textContent=total;
     $("countHint").hidden=mode!=="social"}
@@ -3896,6 +3901,7 @@ function bindEvents(){
   $("btnMyLayout").onclick=()=>$("myLayoutInput").click();
   $("myLayoutInput").onchange=e=>{if(e.target.files[0])addMyLayout(e.target.files[0]);e.target.value=""};
   $("copyToggle").onchange=updateGenerateBtn;
+  $("longEdge").onchange=()=>{updateGenerateBtn();saveConfig()};
   $("btnGenerate").onclick=async()=>{
     await runGenerate();
     if(state.results.length){
