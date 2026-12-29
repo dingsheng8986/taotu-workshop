@@ -198,6 +198,17 @@ input[type=range]{accent-color:var(--blue);width:100%}
 .addon-row .t{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
 .addon-row .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
 .tag-free{background:var(--orange);color:#fff;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px}
+.model-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.model-card{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:inherit}
+.model-card .ph{position:relative;aspect-ratio:3/4;background:linear-gradient(160deg,#f3e2cf,#d9e4ee);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:12px;font-weight:600}
+.model-card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.model-card .mn{font-size:12px;font-weight:600;padding:6px 7px 0;color:var(--ink)}
+.model-card .md{font-size:10.5px;color:var(--muted);padding:2px 7px 7px;line-height:1.45}
+.model-card.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.model-card.on::after{content:"✓";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.model-hint{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+.model-hint.warn{color:#b25e09;background:#fdf3e3;border-radius:8px;padding:7px 9px}
+.model-ref-thumb{width:44px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .genmode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .genmode-card{border:1.5px solid var(--line);background:#fff;border-radius:var(--radius);padding:13px 14px;cursor:pointer;text-align:left}
 .genmode-card .t{font-size:14px;font-weight:600}
@@ -586,6 +597,25 @@ body.social-mode .controls{width:410px}
         <label class="switch"><input type="checkbox" id="copyToggle" checked></label>
       </div>
       <div class="row mt"><button class="btn small" id="btnOpenCopy">查看 / 生成文案</button></div>
+    </div>
+    <div class="addon-card" id="modelCard">
+      <div class="addon-row">
+        <div><div class="t">自定义模特</div>
+        <div class="d">选一位模特出镜模特/手持图与服饰穿戴图，可上传自己的模特照片。</div></div>
+        <label class="switch"><input type="checkbox" id="modelToggle"></label>
+      </div>
+      <div id="modelExpand" hidden>
+        <div class="model-grid" id="modelGrid"></div>
+        <div class="field" style="margin-top:10px"><label for="modelDescInput">自定义模特描述（可与预置叠加）</label>
+          <input type="text" id="modelDescInput" placeholder="例：30岁短发女生，米色针织衫，笑容自然"></div>
+        <div class="row mt" style="align-items:center;gap:10px">
+          <button class="btn small" id="btnModelRef">上传模特参考图</button>
+          <input type="file" id="modelRefInput" accept="image/*" hidden>
+          <img class="model-ref-thumb" id="modelRefThumb" alt="模特参考图预览" hidden>
+          <button class="btn small" id="btnModelRefRemove" hidden>移除参考图</button>
+        </div>
+        <div class="model-hint" id="modelHint">模特在模特/手持图与服饰穿戴图出镜；商品套图需在「其他高级分配」里给模特图加张数。本地引擎不画真人，真人效果走 AI 模式。</div>
+      </div>
     </div>
     <div class="addon-card" id="socialCopyCard" hidden>
       <div class="addon-row">
@@ -1116,6 +1146,17 @@ const SOCIAL_TEMPLATES=SOCIAL_TPL_RAW.map((r,i)=>({
   scene:r[7],hook:r[8],palette:[r[9],r[10]],shape:r[11],categoryId:SOCIAL_TPL_CATMAP[r[1]]||"home",
   frame:"【带货图文模板："+r[0]+"】\n标题句式："+r[8]+"\n图1 "+r[2]+"：先抛用户痛点，大字标题直说困扰，商品局部出镜。\n图2 "+r[3]+"：真实场景展示使用过程，商品为视觉焦点。\n图3 "+r[4]+"：给出下单理由，参数/细节/对比讲清，不夸大功效。\n场景："+r[7]+"。后续图重复「展示—理由」节奏，最后一张放购买引导。"
 }));
+/* ---------- 自定义模特预置（照片 assets/model/model-{1..8}.jpg，原创生成） ---------- */
+const MODEL_PRESETS=[
+ {id:"model-1",name:"都市女生25岁",desc:"长卷发·米色西装",zh:"25岁中国都市女生，长卷发，淡妆，米色西装外套，气质干练亲和",en:"a 25-year-old Chinese urban woman with long wavy hair, light makeup and a beige blazer, polished and approachable"},
+ {id:"model-2",name:"通勤男生28岁",desc:"短发·藏青衬衫",zh:"28岁中国通勤男生，利落短发，干净清爽，藏青色衬衫",en:"a 28-year-old Chinese office man with neat short hair and a navy shirt, clean and fresh"},
+ {id:"model-3",name:"精致宝妈32岁",desc:"锁骨发·粉色针织",zh:"32岁中国精致宝妈，锁骨发，温柔亲和，粉色针织上衣",en:"a 32-year-old elegant Chinese mother with shoulder-length hair and a soft pink knit top, warm and gentle"},
+ {id:"model-4",name:"银发长辈60岁",desc:"银发·青色开衫",zh:"60岁中国银发长辈女性，银灰短发，慈祥亲切，青色针织开衫",en:"a kind 60-year-old Chinese senior woman with neat silver-gray hair and a teal cardigan"},
+ {id:"model-5",name:"健身青年",desc:"运动短发·黑T恤",zh:"26岁中国健身青年男生，运动短发，身材匀称有线条，黑色运动T恤",en:"a fit 26-year-old Chinese athletic young man with sporty short hair and a black athletic t-shirt"},
+ {id:"model-6",name:"学生党",desc:"马尾·白卫衣",zh:"20岁中国女大学生，高马尾，素颜清新，白色连帽卫衣",en:"a fresh-faced 20-year-old Chinese female college student with a ponytail and a white hoodie"},
+ {id:"model-7",name:"欧美女生",desc:"金发·陶土色上衣",zh:"27岁欧美女生，金色长卷发，蓝眼睛，陶土色上衣",en:"a 27-year-old Western woman with long blonde wavy hair, blue eyes and a terracotta top"},
+ {id:"model-8",name:"欧美男生",desc:"棕发·橄榄绿衬衫",zh:"30岁欧美男生，棕色短发，轻微胡茬，橄榄绿衬衫",en:"a 30-year-old Western man with short brown hair, light stubble and an olive-green shirt"}
+];
 /*DATA_END*/
 
 /*PURE_START*/
@@ -1256,6 +1297,16 @@ function filterSellingPoints(list,fallback){
 }
 /* AI 生图提示词：按类型写死画面骨架。参考图只锁商品本身，背景/场景必须按本张重生成，
    否则参考图是白底时模型会整套复制白底（用户实测 Agnes 7 张全白底的根因）。 */
+/* 自定义模特描述拼接：未开启返回空串，提示词与旧版一致 */
+function modelDescOf(cm){
+  if(!cm||!cm.enabled)return{zh:"",en:""};
+  const preset=MODEL_PRESETS.find(m=>m.id===cm.id)||null;
+  const custom=String(cm.desc||"").trim();
+  return{
+    zh:[preset?preset.zh:"",custom].filter(Boolean).join("，"),
+    en:[preset?preset.en:"",custom?("custom model note: "+custom):""].filter(Boolean).join(", ")
+  };
+}
 function buildPrompt(type,f,style,cat,platform,title,index){
   f=f||{};const idx=Number(index)||0;
   const mod=MODULES.find(m=>m.id===type)||MODULES[1];
@@ -1269,6 +1320,11 @@ function buildPrompt(type,f,style,cat,platform,title,index){
   const palette=(style.palette||[]).filter(c=>!/^#fff(fff)?$/i.test(c)&&luminance(c)<0.93);
   const posterColors=(palette.length?palette:[style.accent||"#e8cfae",style.bg||"#f7ead9"]).join("、");
   const transparent=/透明|pvc|玻璃|亚克力/i.test((f.name||"")+" "+(f.selling||""));
+  const modelZh=String(f.modelDesc||"").trim(),modelEn=String(f.modelDescEn||"").trim();
+  const fashionModel=(f.mode==="fashion"&&(type==="scene"||type==="selling")&&modelZh)
+    ?{zh:`出镜模特为指定模特：${modelZh}，由模特穿着/使用商品出镜，面部与发型保持一致。`,
+      en:` The model in frame is the specified model: ${modelEn||modelZh}, wearing/using the product, keep the same face and hairstyle.`}
+    :{zh:"",en:""};
   const badges=[0,1,2].map(k=>pts[(idx+k)%pts.length]).filter(Boolean);
   const headlineZh=(f.noText||!headline)?""
     :`图上大标题必须逐字渲染为「${headline}」，一字不改、不增删、不翻译；除大标题与指定徽章外不要生成其他小字、参数表或装饰文字，避免乱码。`;
@@ -1281,16 +1337,16 @@ function buildPrompt(type,f,style,cat,platform,title,index){
       en="pure white background (RGB 255,255,255) compliant e-commerce hero shot, product centered filling about 85% of frame, soft contact shadow, no text, no props, no watermark; replace any reference background with pure white";
       break;
     case "scene":
-      zh=`画面骨架（场景渲染图）：把商品放进「${sceneName}」的真实生活环境全貌里使用——能看到该场景的空间纵深与家具/台面，周围自然摆放2-3件与场景匹配的生活道具（如餐具、绿植、织物、书籍，按场景搭配），商品处于正在被使用的状态、为视觉焦点，自然光从窗边洒入，有真实光影与景深。背景必须是真实生活场景，禁止纯白背景、禁止纯色影棚背景、禁止商品孤立悬浮在空白里。画面为主，不要堆文字${f.noText?"":`；如加字只允许底部一行短卖点「${pts[idx%pts.length]||""}」`}。`;
-      en=`full lifestyle environment scene set in "${sceneName}", visible room depth and furniture/surfaces, 2-3 matching lifestyle props around, product in use as the focal point, natural window light, realistic shadows and depth of field, NOT a white background, NOT a studio backdrop, product not floating in empty space`;
+      zh=`画面骨架（场景渲染图）：把商品放进「${sceneName}」的真实生活环境全貌里使用——能看到该场景的空间纵深与家具/台面，周围自然摆放2-3件与场景匹配的生活道具（如餐具、绿植、织物、书籍，按场景搭配），商品处于正在被使用的状态、为视觉焦点，自然光从窗边洒入，有真实光影与景深。背景必须是真实生活场景，禁止纯白背景、禁止纯色影棚背景、禁止商品孤立悬浮在空白里。画面为主，不要堆文字${f.noText?"":`；如加字只允许底部一行短卖点「${pts[idx%pts.length]||""}」`}。${fashionModel.zh}`;
+      en=`full lifestyle environment scene set in "${sceneName}", visible room depth and furniture/surfaces, 2-3 matching lifestyle props around, product in use as the focal point, natural window light, realistic shadows and depth of field, NOT a white background, NOT a studio backdrop, product not floating in empty space${fashionModel.en}`;
       break;
     case "model":
-      zh=`画面骨架（模特/手持场景图）：真人出镜，在「${sceneName}」真实生活场景中手持或正在使用商品，自然表情与动作，展示商品真实尺寸比例；环境全貌入画，带2-3件场景道具，自然光。背景必须是真实生活场景，禁止纯白背景、禁止纯色影棚背景。${headlineZh}`;
-      en=`a real person holding and using the product in a "${sceneName}" lifestyle environment, natural expression, showing true scale, full scene with props and natural light, NOT a white background, NOT a studio backdrop, ${headlineEn}`;
+      zh=`画面骨架（模特/手持场景图）：${modelZh?`指定模特出镜（${modelZh}），面部、发型与年龄段与指定模特一致，`:"真人出镜，"}在「${sceneName}」真实生活场景中手持或正在使用商品，自然表情与动作，展示商品真实尺寸比例；环境全貌入画，带2-3件场景道具，自然光。背景必须是真实生活场景，禁止纯白背景、禁止纯色影棚背景。${headlineZh}`;
+      en=`${modelEn?`the specified model (${modelEn}), same face, hairstyle and age group, `:"a real person "}holding and using the product in a "${sceneName}" lifestyle environment, natural expression, showing true scale, full scene with props and natural light, NOT a white background, NOT a studio backdrop, ${headlineEn}`;
       break;
     case "selling":
-      zh=`画面骨架（卖点海报图）：${isWhiteStyle?"干净浅色海报背景（本风格为极简白底类）":`用风格配色（${posterColors}）做渐变/色块海报背景，不要纯白背景`}，商品大特写占画面主体、带真实投影，卖点徽章只用这几个词：${badges.map(b=>"「"+b+"」").join("、")}；副标题最多一行短句或不加。${headlineZh}`;
-      en=`${isWhiteStyle?"clean light poster background":"colorful e-commerce poster background with gradient and color blocks in "+posterColors+", NOT a plain white background"}, large product hero close-up with realistic shadow, feature badges only with these words: ${badges.join(", ")}, ${headlineEn}`;
+      zh=`画面骨架（卖点海报图）：${isWhiteStyle?"干净浅色海报背景（本风格为极简白底类）":`用风格配色（${posterColors}）做渐变/色块海报背景，不要纯白背景`}，商品大特写占画面主体、带真实投影，卖点徽章只用这几个词：${badges.map(b=>"「"+b+"」").join("、")}；副标题最多一行短句或不加。${headlineZh}${fashionModel.zh}`;
+      en=`${isWhiteStyle?"clean light poster background":"colorful e-commerce poster background with gradient and color blocks in "+posterColors+", NOT a plain white background"}, large product hero close-up with realistic shadow, feature badges only with these words: ${badges.join(", ")}, ${headlineEn}${fashionModel.en}`;
       break;
     case "detail":
       zh=`画面骨架（细节特写图）：微距特写聚焦「${cat.detail&&cat.detail.length?cat.detail[idx%cat.detail.length]:"工艺细节"}」，商品局部占满画面、材质纹理清晰，放在浅色木质/石材台面上或带手部参照，浅景深，标注线最多2条指向细节；不要整图纯白空荡、不要商品远远缩小。${headlineZh}`;
@@ -1453,7 +1509,8 @@ const state={
   plan:[], results:[], /* result:{id,planIdx,type,title,sub,tags,canvas,dataUrl,engine,note,overrides} */
   batch:[], generating:false, cancelFlag:false, batchCancel:false,
   analysis:null, editIdx:-1, scheduleTimer:null,
-  socialTplId:null, socialGenMode:"ai", tplCat:"全部模板", socialView:"templates"
+  socialTplId:null, socialGenMode:"ai", tplCat:"全部模板", socialView:"templates",
+  customModel:{enabled:false,id:null,desc:"",ref:null} /* 自定义模特：预置id/描述/参考图dataURL */
 };
 let RENDER_FLAGS={hideProduct:false,hideText:false,transparentBg:false};
 function setBrief(txt){$("pBrief").value=txt;$("pMain").value=txt}
@@ -1477,6 +1534,8 @@ function fields(){return{
   country:$("country").value==="其他"&&$("customCountry").value.trim()?$("customCountry").value.trim():$("country").value,
   language:$("language").value,customPlatform:$("customPlatform").value.trim(),customLanguage:$("customLanguage").value.trim(),ratio:$("ratio").value,
   longEdge:$("longEdge").value,format:$("format").value,quality:$("quality").value,styleId:state.styleId,
+  mode:state.mode||"product",
+  modelDesc:modelDescOf(state.customModel).zh,modelDescEn:modelDescOf(state.customModel).en,
   noText:state.mode==="social"&&$("noTextToggle").checked
 }}
 function applyFields(f){if(!f)return;
@@ -1847,7 +1906,7 @@ function renderCounters(){
   });
   const aiBtn=$("btnOtherAi");
   if(aiBtn)aiBtn.onclick=()=>{otherCounts=null;state.planEdited=false;renderCounters();renderSelectedLayouts();buildPlan(true);updateGenerateBtn();saveConfig();toast("已恢复 AI 智能分配")};
-  updateStructTotal();
+  updateStructTotal();updateModelHint();
 }
 function countsTotal(c){return Object.values(c).reduce((a,b)=>a+b,0)}
 function updateStructTotal(){
@@ -2635,7 +2694,17 @@ async function aiGenerateImage(planItem,f){
     throw new Error("已拦截付费模型 "+a.imgModel+"：当前开启「只用免费模型」，请到 API 设置把图片模型换成免费模型（如 agnes-image-2.5-flash），或关闭该开关");
   bumpUsage("apiCalls",1);
   if(!a.imgBase||!a.imgKey)throw new Error("未配置图片 API（在 API 设置中填写）");
-  const refs=state.images.slice(0,3).map(it=>downscaleDataUrl(it.img,1024));
+  const productRefs=state.images.slice(0,3).map(it=>({dataUrl:downscaleDataUrl(it.img,1024),name:"product.jpg"}));
+  /* 自定义模特参考图：模特图（及服饰模式场景/卖点图）把模特图作第二张参考图，商品图仍第一 */
+  const cm=state.customModel||{};
+  const useModelRef=!!(cm.enabled&&cm.ref&&(planItem.type==="model"
+    ||(state.mode==="fashion"&&(planItem.type==="scene"||planItem.type==="selling"))));
+  const refs=useModelRef&&productRefs.length
+    ?[productRefs[0],{dataUrl:cm.ref,name:"model.jpg"}].concat(productRefs.slice(1))
+    :productRefs;
+  let prompt=planItem.prompt;
+  if(useModelRef&&a.imgMode!=="openai-gen")
+    prompt+="\n参考图说明：第一张参考图是商品本身，外形颜色材质以它为准；第二张参考图是模特本人，出镜人物保持其面部与发型一致，不要换人。\nReference images: the first image is the product itself (keep its shape, color and material); the second image is the model in person, keep the same face and hairstyle, do not replace the person.";
   /* 尺寸按比例+分辨率档；MengMa（含本地代理）暂不支持4K，自动降2K并提示一次 */
   let longEdge=Number(f.longEdge)||1024;
   if(longEdge>=4096&&/127\.0\.0\.1|mengma/i.test(a.imgBase)){
@@ -2648,24 +2717,24 @@ async function aiGenerateImage(planItem,f){
   if(a.imgMode==="agnes"){
     res=await fetchWithTimeout(apiUrl(a.imgBase,"/images/generations"),{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+a.imgKey},
-      body:JSON.stringify({model:a.imgModel||"agnes-image-2.5-flash",prompt:planItem.prompt,
+      body:JSON.stringify({model:a.imgModel||"agnes-image-2.5-flash",prompt,
         size:tier,ratio:f.ratio,
-        extra_body:{image:refs,response_format:"b64_json"}})},180000);
+        extra_body:{image:refs.map(r=>r.dataUrl),response_format:"b64_json"}})},180000);
   }else if(a.imgMode==="openai-edit"){
     const form=new FormData();
-    form.append("model",a.imgModel||"gpt-image-1");form.append("prompt",planItem.prompt);
+    form.append("model",a.imgModel||"gpt-image-1");form.append("prompt",prompt);
     form.append("size",sizeStr);
     form.append("response_format","url"); /* url 响应小，避开大 b64 经代理传输损坏 */
     for(const r of refs){
-      const blob=new Blob([dataUrlToBytes(r)],{type:"image/jpeg"});
-      form.append("image[]",blob,"product.jpg");
+      const blob=new Blob([dataUrlToBytes(r.dataUrl)],{type:"image/jpeg"});
+      form.append("image[]",blob,r.name);
     }
     res=await fetchWithTimeout(apiUrl(a.imgBase,"/images/edits"),{method:"POST",
       headers:{"Authorization":"Bearer "+a.imgKey},body:form},180000);
   }else{
     res=await fetchWithTimeout(apiUrl(a.imgBase,"/images/generations"),{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+a.imgKey},
-      body:JSON.stringify({model:a.imgModel||"gpt-image-1",prompt:planItem.prompt,
+      body:JSON.stringify({model:a.imgModel||"gpt-image-1",prompt,
         size:sizeStr,response_format:"url"})},180000);
   }
   const parsed=await parseImageResponse(res); /* JSON/SSE/HTML 均可抠图；失败抛错含状态与扣费提醒 */
@@ -3827,6 +3896,87 @@ function setTotalCount(n){
 function openModal(id){$(id).classList.add("open")}
 function closeModal(id){$(id).classList.remove("open")}
 
+/* ---------- 自定义模特 ---------- */
+const CUSTOM_MODEL_LS="taotu-custom-model";
+const MODEL_HINT_DEFAULT="模特在模特/手持图与服饰穿戴图出镜；商品套图需在「其他高级分配」里给模特图加张数。本地引擎不画真人，真人效果走 AI 模式。";
+let modelRefSaveWarned=false;
+function saveCustomModel(){
+  try{localStorage.setItem(CUSTOM_MODEL_LS,JSON.stringify(state.customModel))}
+  catch(e){
+    try{const slim=Object.assign({},state.customModel,{ref:null});
+      localStorage.setItem(CUSTOM_MODEL_LS,JSON.stringify(slim))}catch(e2){}
+    if(state.customModel.ref&&!modelRefSaveWarned){modelRefSaveWarned=true;
+      toast("模特参考图太大未能保存，刷新后需重新上传（本次会话仍可用）",5000)}
+  }
+}
+function loadCustomModel(){
+  try{const c=JSON.parse(localStorage.getItem(CUSTOM_MODEL_LS)||"null");
+    if(c&&typeof c==="object")state.customModel={enabled:!!c.enabled,
+      id:MODEL_PRESETS.some(m=>m.id===c.id)?c.id:null,
+      desc:String(c.desc||""),ref:typeof c.ref==="string"&&c.ref.startsWith("data:image")?c.ref:null};
+  }catch(e){}
+}
+function updateModelHint(){
+  const el=$("modelHint");if(!el)return;
+  const cm=state.customModel||{};
+  let warn=false;
+  if(cm.enabled&&state.mode!=="fashion"){
+    try{warn=(currentCounts().model||0)===0}catch(e){}
+  }
+  el.classList.toggle("warn",warn);
+  el.textContent=warn
+    ?"已开启模特，但当前结构里模特图是 0 张，模特不会出镜。到「套图结构配置 → 展开『其他』高级分配」给「模特/手持图」加张数（不会自动改张数、不多扣费）。本地引擎不画真人，真人效果走 AI 模式。"
+    :MODEL_HINT_DEFAULT;
+}
+function renderCustomModel(){
+  const cm=state.customModel;
+  $("modelToggle").checked=!!cm.enabled;
+  $("modelExpand").hidden=!cm.enabled;
+  $("modelGrid").innerHTML=MODEL_PRESETS.map(m=>`
+    <button class="model-card${cm.id===m.id?" on":""}" data-model="${m.id}" aria-pressed="${cm.id===m.id}">
+      <span class="ph">${esc(m.name)}<img src="assets/model/${m.id}.jpg" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()"></span>
+      <div class="mn">${esc(m.name)}</div><div class="md">${esc(m.desc)}</div>
+    </button>`).join("");
+  $("modelGrid").querySelectorAll("[data-model]").forEach(b=>b.onclick=()=>{
+    cm.id=cm.id===b.dataset.model?null:b.dataset.model; /* 再点取消 */
+    saveCustomModel();renderCustomModel();state.planEdited=false;buildPlan(true);
+  });
+  const di=$("modelDescInput");
+  if(document.activeElement!==di)di.value=cm.desc||"";
+  const thumb=$("modelRefThumb"),rm=$("btnModelRefRemove");
+  if(cm.ref){thumb.src=cm.ref;thumb.hidden=false;rm.hidden=false}
+  else{thumb.removeAttribute("src");thumb.hidden=true;rm.hidden=true}
+  updateModelHint();
+}
+let modelDescTimer=null;
+function bindCustomModel(){
+  $("modelToggle").onchange=()=>{
+    state.customModel.enabled=$("modelToggle").checked;
+    saveCustomModel();renderCustomModel();state.planEdited=false;buildPlan(true);
+    if(state.customModel.enabled)toast("自定义模特已开启，选一位预置模特或填描述/上传参考图");
+  };
+  $("modelDescInput").oninput=e=>{
+    state.customModel.desc=e.target.value;
+    clearTimeout(modelDescTimer);
+    modelDescTimer=setTimeout(()=>{saveCustomModel();state.planEdited=false;buildPlan(true)},400);
+  };
+  $("btnModelRef").onclick=()=>$("modelRefInput").click();
+  $("modelRefInput").onchange=async e=>{
+    const file=e.target.files[0];e.target.value="";if(!file)return;
+    try{
+      const url=URL.createObjectURL(file);
+      const img=await loadImg(url);URL.revokeObjectURL(url);
+      state.customModel.ref=downscaleDataUrl(img,512); /* 长边512 jpeg，防 localStorage 配额爆 */
+      saveCustomModel();renderCustomModel();state.planEdited=false;buildPlan(true);
+      toast("模特参考图已加入，AI 生成模特图时保持其面部与发型一致");
+    }catch(err){toast("参考图读取失败，换一张图片试试")}
+  };
+  $("btnModelRefRemove").onclick=()=>{
+    state.customModel.ref=null;saveCustomModel();renderCustomModel();
+    state.planEdited=false;buildPlan(true);toast("模特参考图已移除");
+  };
+}
+
 /* ---------- 事件绑定与初始化 ---------- */
 function bindEvents(){
   const dz=$("dropzone");
@@ -3891,6 +4041,7 @@ function bindEvents(){
     $("analyzeRow").hidden=!on;
     if(on)toast("爆款风格分析已开启，点「分析我的商品图」或上传爆款参考图");
   };
+  bindCustomModel();
   $("btnAnalyze").onclick=()=>{
     if(!fields().selling&&!fields().name){toast("先填写商品卖点文案，再做爆款风格分析");$("pSelling").focus();return}
     runAnalysis();
@@ -4466,9 +4617,10 @@ function init(){
   $("formScroll").insertBefore($("socialBlock"),$("structSec"));
   initSelects();
   initHero();
+  loadCustomModel();
   const hadConfig=loadConfig();
   renderCounters();renderSelectedLayouts();renderBatch();renderResults();
-  bindEvents();toggleCustomInputs();
+  bindEvents();toggleCustomInputs();renderCustomModel();
   setMode("product",true);
   const sched=localStorage.getItem("taotu-schedule");
   if(sched){$("scheduleTime").value=sched;
